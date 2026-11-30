@@ -59,6 +59,20 @@ describe('Header', () => {
     expect(tools?.textContent).toContain('Administrateur');
   });
 
+  it('should offer the administration link to an admin only', async () => {
+    const menuLabels = (element: HTMLElement) =>
+      Array.from(
+        element.querySelectorAll<HTMLElement>('.fr-header__tools-links .fr-menu__list a'),
+      ).map((link) => link.textContent?.trim());
+
+    const { element: bobHeader } = await createHeader(BOB);
+    expect(menuLabels(bobHeader)).toContain('Administration');
+
+    TestBed.resetTestingModule();
+    const { element: aliceHeader } = await createHeader(ALICE);
+    expect(menuLabels(aliceHeader)).not.toContain('Administration');
+  });
+
   it('should log out from Keycloak when the logout button is clicked', async () => {
     const { element } = await createHeader();
     const logoutButton = Array.from(

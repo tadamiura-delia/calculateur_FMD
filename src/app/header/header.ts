@@ -22,13 +22,25 @@ export class Header {
     navigation: { routerLink: '/' },
   };
 
-  /** Le menu déroulant de l'en-tête connectée est une liste plate : `DsfrLink` n'a pas de sous-niveaux. */
+  /**
+   * Le menu déroulant de l'en-tête connectée est une liste plate : `DsfrLink` n'a pas de sous-niveaux.
+   * L'administration n'y figure que pour un administrateur.
+   */
   protected readonly userMenuLinks: DsfrLink[] = [
     {
       label: 'Configuration',
       routerLink: 'configuration',
       routerLinkActiveOptions: { exact: true },
     },
+    ...(this.utilisateur.isAdmin
+      ? [
+          {
+            label: 'Administration',
+            routerLink: 'admin/referentiels',
+            routerLinkActiveOptions: { exact: true },
+          },
+        ]
+      : []),
   ];
 
   protected logout(): void {
