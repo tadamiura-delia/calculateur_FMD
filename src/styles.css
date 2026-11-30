@@ -1,11 +1,16 @@
 /*
  * Identité visuelle v2, alignée sur give-me-five (Tailwind + tokens shadcn).
  *
- * Transition : tant que le DSFR est chargé, on n'importe pas le préflight de
- * Tailwind (sa remise à zéro casserait les composants DSFR pas encore migrés).
- * Il sera ajouté à l'étape de nettoyage, une fois le DSFR retiré.
+ * Transition, tant que des composants DSFR restent à migrer :
+ * - le DSFR est rangé dans la couche `dsfr`, la plus basse : ses règles sur
+ *   les éléments nus (`a`, `button`, `h2`…) ne l'emportent plus sur les
+ *   utilitaires Tailwind ;
+ * - le préflight de Tailwind n'est pas importé (sa remise à zéro casserait
+ *   les composants DSFR). Les deux changent à l'étape de nettoyage.
  */
-@layer theme, base, components, utilities;
+@layer dsfr, theme, base, components, utilities;
+@import '@gouvfr/dsfr/dist/dsfr/dsfr.main.min.css' layer(dsfr);
+@import '@gouvfr/dsfr/dist/utility/utility.main.min.css' layer(dsfr);
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
@@ -37,7 +42,12 @@
   src: url('/fonts/ITCAvantGardeStdBold.otf') format('opentype');
 }
 
-/* Valeurs reprises de give-me-five (src/app/assets/main.css). */
+/*
+ * Valeurs reprises de give-me-five (src/app/assets/main.css), sauf deux
+ * ajustements d'accessibilité (WCAG AA) :
+ * - `--input` (bordure des champs) foncé pour un contraste ≥ 3:1 sur le fond ;
+ * - `--destructive` foncé pour un contraste ≥ 4.5:1 en texte et sous du blanc.
+ */
 :root {
   --background: hsl(0 0% 100%);
   --foreground: hsl(222.2 84% 4.9%);
@@ -48,14 +58,14 @@
   --card: hsl(0 0% 100%);
   --card-foreground: hsl(222.2 84% 4.9%);
   --border: hsl(214.3 31.8% 91.4%);
-  --input: hsl(214.3 31.8% 91.4%);
+  --input: hsl(215.4 16.3% 46.9%);
   --primary: hsl(266 100% 50%);
   --primary-foreground: hsl(0 0% 100%);
   --secondary: hsl(210 40% 96.1%);
   --secondary-foreground: hsl(222.2 47.4% 11.2%);
   --accent: hsl(210 40% 96.1%);
   --accent-foreground: hsl(222.2 47.4% 11.2%);
-  --destructive: hsl(0 84.2% 60.2%);
+  --destructive: hsl(0 72.2% 50.6%);
   --destructive-foreground: hsl(210 40% 98%);
   --ring: hsl(222.2 84% 4.9%);
   --radius: 0.5rem;
