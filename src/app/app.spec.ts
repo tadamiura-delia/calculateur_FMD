@@ -22,7 +22,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.fr-header__service-title')?.textContent).toContain(
+    expect(compiled.querySelector('header')?.textContent).toContain(
       'Calculateur de déclaration Forfait Mobilité Durable',
     );
   });

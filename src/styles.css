@@ -9,8 +9,13 @@
  *   les composants DSFR). Les deux changent à l'étape de nettoyage.
  */
 @layer dsfr, theme, base, components, utilities;
-@import '@gouvfr/dsfr/dist/dsfr/dsfr.main.min.css' layer(dsfr);
-@import '@gouvfr/dsfr/dist/utility/utility.main.min.css' layer(dsfr);
+/*
+ * `url()` : Tailwind laisse ces imports au bundler (esbuild), qui sait retirer
+ * le `@charset` des fichiers DSFR ; inlinés par Tailwind, il se retrouverait
+ * au milieu de la feuille (avertissement « @charset must be the first rule »).
+ */
+@import url('@gouvfr/dsfr/dist/dsfr/dsfr.main.min.css') layer(dsfr);
+@import url('@gouvfr/dsfr/dist/utility/utility.main.min.css') layer(dsfr);
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
