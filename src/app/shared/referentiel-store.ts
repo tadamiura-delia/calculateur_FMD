@@ -39,16 +39,26 @@ export const TRANSPORT_AUTRE: DsfrSelectOption = { label: 'Autre', value: '' };
 export class ReferentielStore {
   private readonly toaster = inject(ToasterService);
 
-  private readonly lieux = httpResource<readonly LieuTravailDto[]>(
+  private readonly lieuxResource = httpResource<readonly LieuTravailDto[]>(
     () => '/api/referentiels/lieux',
   );
-  private readonly transports = httpResource<readonly MoyenTransportDto[]>(
+  private readonly transportsResource = httpResource<readonly MoyenTransportDto[]>(
     () => '/api/referentiels/transports',
+  );
+
+  /** Lieux de travail tels que renvoyés par l'API, triés par `ordre`. */
+  readonly lieux = computed<readonly LieuTravailDto[]>(() =>
+    this.lieuxResource.hasValue() ? this.lieuxResource.value() : [],
+  );
+
+  /** Moyens de transport tels que renvoyés par l'API, triés par `ordre`. */
+  readonly transports = computed<readonly MoyenTransportDto[]>(() =>
+    this.transportsResource.hasValue() ? this.transportsResource.value() : [],
   );
 
   /** Lieux de travail, au format des listes déroulantes. */
   readonly lieuOptions = computed<DsfrSelectOption[]>(() =>
-    (this.lieux.hasValue() ? this.lieux.value() : []).map((lieu) => ({
+    this.lieux().map((lieu) => ({
       label: lieu.libelle,
       value: lieu.code,
     })),
@@ -61,15 +71,24 @@ export class ReferentielStore {
    */
   readonly transportOptions = computed<DsfrSelectOption[]>(() => [
     TRANSPORT_AUTRE,
-    ...(this.transports.hasValue() ? this.transports.value() : []).map((transport) => ({
+    ...this.transports().map((transport) => ({
       label: transport.libelle,
       value: transport.code,
     })),
   ]);
 
   constructor() {
-    this.reportError(() => this.lieux.error(), 'les lieux de travail');
-    this.reportError(() => this.transports.error(), 'les moyens de transport');
+    this.reportError(() => this.lieuxResource.error(), 'les lieux de travail');
+    this.reportError(() => this.transportsResource.error(), 'les moyens de transport');
+  }
+
+  /**
+   * Recharge les référentiels depuis l'API, après une modification par
+   * l'administration. Les listes gardent leurs valeurs pendant le rechargement.
+   */
+  reload(): void {
+    this.lieuxResource.reload();
+    this.transportsResource.reload();
   }
 
   private reportError(error: () => unknown, referentiel: string): void {

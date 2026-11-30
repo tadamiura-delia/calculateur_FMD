@@ -71,6 +71,23 @@ describe('ReferentielStore', () => {
     ]);
   });
 
+  it('should expose the raw referentials of the API', async () => {
+    await respond(LIEUX, TRANSPORTS);
+    expect(store.lieux()).toEqual(LIEUX);
+    expect(store.transports()).toEqual(TRANSPORTS);
+  });
+
+  it('should fetch the referentials again on reload, keeping the current lists meanwhile', async () => {
+    await respond(LIEUX, TRANSPORTS);
+    store.reload();
+    TestBed.tick();
+    expect(store.lieux()).toEqual(LIEUX);
+
+    const ajout = { code: 'mission-3', libelle: 'Mission 3', ordre: 4, systeme: false };
+    await respond([...LIEUX, ajout], TRANSPORTS);
+    expect(store.lieuOptions().map((o) => o.value)).toContain('mission-3');
+  });
+
   it('should show the API error detail in the toaster when loading fails', async () => {
     http
       .expectOne('/api/referentiels/lieux')

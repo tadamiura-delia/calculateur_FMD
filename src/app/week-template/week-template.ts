@@ -1,6 +1,6 @@
 import { Component, inject, linkedSignal } from '@angular/core';
 import { applyEach, disabled, form, FormField, required } from '@angular/forms/signals';
-import { DsfrButtonComponent, DsfrTableComponent, type DsfrColumn } from '@edugouvfr/ngx-dsfr';
+import { DsfrTableComponent, type DsfrColumn } from '@edugouvfr/ngx-dsfr';
 import { SelectField } from '../select-field/select-field';
 import { ConfigurationStore, type SemaineType } from '../shared/configuration-store';
 import { ReferentielStore } from '../shared/referentiel-store';
@@ -31,7 +31,7 @@ function createJoursPreRemplis(semaine: SemaineType | undefined): JourSemaine[] 
 /** Semaine type : les habitudes de chaque jour, appliquées ensuite à une période. */
 @Component({
   selector: 'app-week-template',
-  imports: [SelectField, DsfrTableComponent, DsfrButtonComponent, FormField],
+  imports: [SelectField, DsfrTableComponent, FormField],
   templateUrl: './week-template.html',
 })
 export class WeekTemplate {
