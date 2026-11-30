@@ -13,27 +13,51 @@ correspondante.
 Elle s'adresse à un collaborateur qui remplit sa propre déclaration. Il n'y a
 ni validation hiérarchique ni circuit d'approbation.
 
+## Connexion et rôles
+
+L'application est entièrement réservée aux utilisateurs connectés. En
+l'ouvrant, on arrive directement sur la page de connexion ; une fois connecté,
+on revient dans l'application.
+
+L'en-tête affiche l'identifiant de l'utilisateur et son profil
+(« Utilisateur » ou « Administrateur »). Le menu « Mon espace » propose le
+bouton **« Se déconnecter »**, qui ramène à la page de connexion.
+
+| Rôle | Ce qu'il permet |
+| --- | --- |
+| **Utilisateur** | Gérer **sa propre** configuration (distances, semaine type) et utiliser le tableau de bord. Chacun ne voit que ses données. |
+| **Administrateur** | Tout ce que fait un utilisateur, plus la gestion des listes de lieux de travail et de moyens de transport, communes à tous. |
+
+La session reste ouverte tant que l'on utilise l'application.
+
 ## Vocabulaire
 
 | Terme | Définition |
 | --- | --- |
-| **Lieu de travail** | Endroit où le collaborateur travaille un jour donné : télétravail, une agence, une mission, ou congés. |
+| **Lieu de travail** | Endroit où le collaborateur travaille un jour donné : télétravail, une agence, une mission, ou congés. La liste est gérée par l'administrateur. |
 | **Distance** | Distance simple domicile → lieu de travail, en kilomètres. Saisie une fois par lieu. |
 | **Aller-retour** | Le double de la distance. Toujours calculé, jamais saisi. |
 | **Semaine type** | Les habitudes hebdomadaires : le lieu et le moyen de transport de chaque jour de la semaine. |
 | **Période** | Intervalle de trois mois sur lequel porte la déclaration. |
-| **Moyen de transport** | Vélo, covoiturage ou « Autre ». Seuls les moyens du référentiel (vélo, covoiturage) ouvrent droit à la prime ; « Autre » couvre tout le reste, y compris l'absence de déplacement. |
+| **Moyen de transport** | Un des moyens de la liste gérée par l'administrateur (vélo, covoiturage…) ou « Autre ». Seuls les moyens de la liste ouvrent droit à la prime ; « Autre » couvre tout le reste, y compris l'absence de déplacement. |
+| **Référentiel** | Liste commune à tous les utilisateurs : les lieux de travail et les moyens de transport. |
+| **Lieu système** | Lieu indispensable au fonctionnement de l'application, qui ne peut pas être supprimé : « Congés / Férié », imposé le samedi et le dimanche. |
 | **Prime** | Montant dû, égal au kilométrage total multiplié par 0,20 €. |
 
 ## Les écrans
 
-L'application compte deux écrans, accessibles depuis le menu « Mon espace » de
+L'application compte trois écrans, accessibles depuis le menu « Mon espace » de
 l'en-tête.
 
-| Écran | Adresse | Rôle |
-| --- | --- | --- |
-| Tableau de bord | `/` | Déclarer une période et consulter la prime. |
-| Configuration | `/configuration` | Définir les distances et la semaine type. |
+| Écran | Adresse | Rôle | Accès |
+| --- | --- | --- | --- |
+| Tableau de bord | `/` | Déclarer une période et consulter la prime. | Tous |
+| Configuration | `/configuration` | Définir les distances et la semaine type. | Tous |
+| Administration | `/admin/referentiels` | Gérer les lieux de travail et les moyens de transport. | Administrateur |
+
+Le lien « Administration » n'apparaît que pour un administrateur. Un
+utilisateur qui saisit l'adresse directement revient au tableau de bord avec le
+message « Accès réservé aux administrateurs. ».
 
 La configuration alimente le tableau de bord : il est donc naturel de
 commencer par elle.
@@ -44,8 +68,8 @@ commencer par elle.
 
 ### Bloc 1 — Lieux de travail
 
-Six lieux sont proposés, et la liste n'est pas modifiable depuis
-l'application :
+Les lieux proposés sont ceux de la liste gérée par l'administrateur (voir
+l'écran Administration), dans l'ordre qu'il a défini. Par exemple :
 
 - Télétravail
 - Congés / Férié
@@ -70,7 +94,7 @@ modifié.
    d'échec, un message d'erreur en donne la raison et la distance précédente
    est conservée.
 
-**Tableau récapitulatif.** Il liste les six lieux, configurés ou non, avec leur
+**Tableau récapitulatif.** Il liste tous les lieux, configurés ou non, avec leur
 distance et leur aller-retour. Les lieux jamais renseignés y figurent à 0.
 
 ### Bloc 2 — Semaine type
@@ -138,7 +162,7 @@ environ quatre-vingt-dix lignes.
 | --- | --- | --- |
 | Jour | lundi, mardi… | non |
 | Date | JJ/MM/AAAA | non |
-| Lieu | Un des six lieux | oui |
+| Lieu | Un des lieux de la liste | oui |
 | Moyen de transport | Vélo, covoiturage ou « Autre » | oui |
 | Distance aller-retour (km) | Déduite du lieu | non |
 
@@ -169,6 +193,46 @@ Les deux valeurs se mettent à jour à chaque modification du calendrier.
 > Le moyen de transport **conditionne** la prime : un trajet en « Autre » ne
 > compte pas, quel que soit le lieu. Le vélo et le covoiturage sont indemnisés
 > au même taux.
+
+---
+
+## Écran Administration
+
+Réservé aux administrateurs. Il comporte deux blocs identiques : **Lieux de
+travail** et **Moyens de transport**. Chaque bloc présente un formulaire, puis
+le tableau des éléments (code, libellé, ordre, actions).
+
+Toute modification est visible aussitôt dans les listes de l'administrateur.
+Les autres utilisateurs la voient au prochain chargement de l'application.
+
+**Ajouter.** On saisit un code, un libellé et un ordre d'affichage, puis on
+clique sur « Ajouter ».
+
+**Modifier.** Le bouton « Modifier » d'une ligne remplit le formulaire avec
+l'élément. Le libellé et l'ordre sont modifiables, le code ne l'est pas. On
+valide avec « Enregistrer », ou on abandonne avec « Annuler la modification ».
+
+**Supprimer.** Le bouton « Supprimer » d'une ligne demande une confirmation
+avant de supprimer l'élément.
+
+**Règles**
+
+1. Le **code** identifie l'élément : il est obligatoire, unique, fait de
+   minuscules, de chiffres et de tirets (par exemple `agence-rennes`), et
+   compte au plus 50 caractères. **Il ne peut plus être modifié** une fois
+   l'élément créé.
+2. Le **libellé** est obligatoire, au plus 255 caractères. C'est lui
+   qu'affichent les listes.
+3. L'**ordre** est un nombre entier, 0 ou plus. Les listes sont triées par
+   ordre croissant.
+4. Un élément **encore utilisé** dans la configuration d'un utilisateur ne
+   peut pas être supprimé : la suppression est refusée avec un message
+   d'erreur.
+5. Le lieu **« Congés / Férié »** est un lieu système, marqué d'un badge
+   « Système » : il ne peut pas être supprimé, car il est imposé le samedi et
+   le dimanche.
+6. Un message confirme chaque ajout, modification ou suppression. En cas de
+   refus, un message d'erreur en donne la raison.
 
 ---
 
@@ -206,9 +270,6 @@ saisies à la main sont alors perdues.
 **Les jours fériés ne sont pas gérés.** Seuls les samedis et dimanches sont
 traités automatiquement. Un jour férié en semaine doit être passé à la main sur
 « Congés / Férié ».
-
-**La liste des lieux est figée** dans le code : on ne peut ni en ajouter, ni en
-renommer, ni en supprimer depuis l'application.
 
 **La durée est toujours de trois mois.** Il n'est pas possible de déclarer un
 mois seul ou une année entière.
