@@ -3,9 +3,10 @@
     <dsfr-usermenu
       labelMenu="Mon espace"
       ariaLabelMenu="Ouvrir le menu"
-      userName="Tada"
-      userDetails="Administrateur"
+      [userName]="utilisateur.nom"
+      [userDetails]="utilisateur.profil"
       [links]="userMenuLinks"
-      [showLogout]="false" />
+      [showLogout]="true"
+      (logoutSelect)="logout()" />
   </ng-template>
 </dsfr-header>

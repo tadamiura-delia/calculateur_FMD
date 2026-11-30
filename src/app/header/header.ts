@@ -1,10 +1,11 @@
-import { Component, input } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   DsfrHeaderComponent,
   DsfrLink,
   DsfrLogo,
   DsfrUserMenuComponent,
 } from '@edugouvfr/ngx-dsfr';
+import { UtilisateurConnecte } from '../shared/utilisateur-connecte';
 
 @Component({
   imports: [DsfrHeaderComponent, DsfrUserMenuComponent],
@@ -13,6 +14,8 @@ import {
   templateUrl: './header.html',
 })
 export class Header {
+  protected readonly utilisateur = inject(UtilisateurConnecte);
+
   readonly title = 'Calculateur de déclaration Forfait Mobilité Durable';
 
   protected readonly logo: DsfrLogo = {
@@ -27,4 +30,8 @@ export class Header {
       routerLinkActiveOptions: { exact: true },
     },
   ];
+
+  protected logout(): void {
+    void this.utilisateur.logout();
+  }
 }
