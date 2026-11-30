@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideFakeReferentiels } from '../shared/testing/provide-fake-referentiels';
 import { Homepage } from './homepage';
 
 /**
@@ -13,7 +14,10 @@ describe('Homepage', () => {
   let host: HTMLElement;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [Homepage] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [Homepage],
+      providers: [provideFakeReferentiels()],
+    }).compileComponents();
     fixture = TestBed.createComponent(Homepage);
     component = fixture.componentInstance;
     host = fixture.nativeElement as HTMLElement;

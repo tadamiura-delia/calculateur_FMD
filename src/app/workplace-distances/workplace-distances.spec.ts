@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideFakeReferentiels } from '../shared/testing/provide-fake-referentiels';
 import { WorkplaceDistances } from './workplace-distances';
 import { ConfigurationStore } from '../shared/configuration-store';
 
@@ -9,6 +10,7 @@ describe('WorkplaceDistances', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [WorkplaceDistances],
+      providers: [provideFakeReferentiels()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(WorkplaceDistances);
@@ -25,7 +27,7 @@ describe('WorkplaceDistances', () => {
     const labels = Array.from(compiled.querySelectorAll<HTMLOptionElement>('form .fr-select option'))
       .filter((option) => !option.disabled)
       .map((option) => option.textContent?.trim());
-    expect(labels).toEqual(component['lieuTravailOptions'].map((option) => option.label));
+    expect(labels).toEqual(component['lieuTravailOptions']().map((option) => option.label));
   });
 
   it('should show an error when submitting without a choice', async () => {
@@ -43,7 +45,7 @@ describe('WorkplaceDistances', () => {
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
 
-    expect(component['lieuForm'].lieuTravail().value()).toBe(component['lieuTravailOptions'][1].value);
+    expect(component['lieuForm'].lieuTravail().value()).toBe(component['lieuTravailOptions']()[1].value);
   });
 
   it('should compute the round trip as twice the distance, in a read-only field', async () => {
@@ -83,7 +85,7 @@ describe('WorkplaceDistances', () => {
 
   it('should list every place at 0 before anything is configured', () => {
     const lignes = lignesDistances();
-    expect(lignes.length).toBe(component['lieuTravailOptions'].length);
+    expect(lignes.length).toBe(component['lieuTravailOptions']().length);
     expect(lignes[0]).toEqual(['Télétravail', '0', '0']);
     expect(lignes.every((ligne) => ligne[1] === '0')).toBe(true);
   });

@@ -35,6 +35,20 @@ describe('SelectField', () => {
     expect(select().value).toContain('velo');
   });
 
+  it('should keep the value when the options arrive after it', async () => {
+    // Les référentiels sont chargés depuis l'API : la valeur peut précéder ses options.
+    fixture.componentRef.setInput('options', []);
+    fixture.componentRef.setInput('value', 'velo');
+    await fixture.whenStable();
+
+    fixture.componentRef.setInput('options', [
+      { label: 'Télétravail', value: 'teletravail' },
+      { label: 'Vélo', value: 'velo' },
+    ]);
+    await fixture.whenStable();
+    expect(select().value).toContain('velo');
+  });
+
   it('should be disabled when asked', async () => {
     expect(select().disabled).toBe(false);
     fixture.componentRef.setInput('disabled', true);

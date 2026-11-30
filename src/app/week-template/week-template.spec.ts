@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideFakeReferentiels } from '../shared/testing/provide-fake-referentiels';
 import { WeekTemplate } from './week-template';
 import { ConfigurationStore } from '../shared/configuration-store';
 
@@ -7,7 +8,10 @@ describe('WeekTemplate', () => {
   let host: HTMLElement;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [WeekTemplate] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [WeekTemplate],
+      providers: [provideFakeReferentiels()],
+    }).compileComponents();
     fixture = TestBed.createComponent(WeekTemplate);
     host = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();

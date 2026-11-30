@@ -3,11 +3,8 @@ import { applyEach, disabled, form, FormField } from '@angular/forms/signals';
 import { DsfrTableComponent, type DsfrColumn } from '@edugouvfr/ngx-dsfr';
 import { SelectField } from '../select-field/select-field';
 import { ConfigurationStore, type SemaineType } from '../shared/configuration-store';
-import {
-  LIEU_CONGES_FERIE,
-  LIEU_TRAVAIL_OPTIONS,
-  TRANSPORT_OPTIONS,
-} from '../shared/travail-options';
+import { ReferentielStore } from '../shared/referentiel-store';
+import { LIEU_CONGES_FERIE } from '../shared/travail-options';
 import {
   datesDeLaPeriode,
   enDateFrancaise,
@@ -54,8 +51,9 @@ export class CalendarTable {
 
   private readonly store = inject(ConfigurationStore);
 
-  protected readonly lieuTravailOptions = LIEU_TRAVAIL_OPTIONS;
-  protected readonly transportOptions = TRANSPORT_OPTIONS;
+  private readonly referentiels = inject(ReferentielStore);
+  protected readonly lieuTravailOptions = this.referentiels.lieuOptions;
+  protected readonly transportOptions = this.referentiels.transportOptions;
 
   protected readonly colonnes: DsfrColumn[] = [
     { field: 'jour', label: 'Jour' },

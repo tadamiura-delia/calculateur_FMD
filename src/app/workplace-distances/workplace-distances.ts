@@ -8,8 +8,8 @@ import {
 } from '@edugouvfr/ngx-dsfr';
 import { SelectField } from '../select-field/select-field';
 import { TextField } from '../text-field/text-field';
-import { LIEU_TRAVAIL_OPTIONS } from '../shared/travail-options';
 import { ConfigurationStore } from '../shared/configuration-store';
+import { ReferentielStore } from '../shared/referentiel-store';
 
 /** Nombre positif avec au plus une décimale, la virgule ou le point en séparateur. */
 const DISTANCE_PATTERN = /^\d+([.,]\d)?$/;
@@ -38,7 +38,7 @@ export class WorkplaceDistances {
   private readonly store = inject(ConfigurationStore);
 
   /** Partagées avec le calendrier de la page d'accueil. */
-  protected readonly lieuTravailOptions = LIEU_TRAVAIL_OPTIONS;
+  protected readonly lieuTravailOptions = inject(ReferentielStore).lieuOptions;
 
   /** Toutes les distances enregistrées, 0 pour les lieux jamais configurés. */
   protected readonly lieux = this.store.lieux;

@@ -1,5 +1,5 @@
-import { computed, Service, signal } from '@angular/core';
-import { LIEU_TRAVAIL_OPTIONS } from './travail-options';
+import { computed, inject, Service, signal } from '@angular/core';
+import { ReferentielStore } from './referentiel-store';
 
 /** Un lieu de travail et la distance qui lui est associée. */
 export interface LieuDistance {
@@ -31,6 +31,8 @@ export type SemaineType = readonly JourType[];
  */
 @Service()
 export class ConfigurationStore {
+  private readonly referentiels = inject(ReferentielStore);
+
   /** Distance simple par lieu. Une clé absente signifie « jamais configuré ». */
   private readonly distances = signal<Record<string, number>>({});
 
@@ -40,7 +42,7 @@ export class ConfigurationStore {
   /** Tous les lieux connus, configurés ou non, dans l'ordre de la liste de référence. */
   readonly lieux = computed<LieuDistance[]>(() => {
     const distances = this.distances();
-    return LIEU_TRAVAIL_OPTIONS.map((option) => {
+    return this.referentiels.lieuOptions().map((option) => {
       const value = String(option.value ?? '');
       const distance = distances[value] ?? 0;
       return { value, label: option.label, distance, allerRetour: distance * 2 };

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideFakeReferentiels } from '../shared/testing/provide-fake-referentiels';
 import { CalendarTable } from './calendar-table';
 import { ConfigurationStore } from '../shared/configuration-store';
 
@@ -7,7 +8,10 @@ describe('CalendarTable', () => {
   let host: HTMLElement;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [CalendarTable] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [CalendarTable],
+      providers: [provideFakeReferentiels()],
+    }).compileComponents();
     fixture = TestBed.createComponent(CalendarTable);
     host = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();

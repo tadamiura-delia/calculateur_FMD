@@ -5,7 +5,7 @@
     label="Lieu de travail"
     inputId="lieuTravail"
     hint="Sélectionnez une valeur dans la liste."
-    [options]="lieuTravailOptions"
+    [options]="lieuTravailOptions()"
     [formField]="lieuForm.lieuTravail" />
 
   @if (lieuForm.lieuTravail().value()) {

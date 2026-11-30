@@ -18,7 +18,7 @@
           <app-select-field
             [label]="'Lieu du ' + ligne.jour + ' ' + ligne.date"
             [labelSrOnly]="true"
-            [options]="lieuTravailOptions"
+            [options]="lieuTravailOptions()"
             [inputId]="'lieu-' + ligne.index"
             [formField]="journeesForm[ligne.index].lieu" />
         </td>
@@ -26,7 +26,7 @@
           <app-select-field
             [label]="'Moyen de transport du ' + ligne.jour + ' ' + ligne.date"
             [labelSrOnly]="true"
-            [options]="transportOptions"
+            [options]="transportOptions()"
             [inputId]="'transport-' + ligne.index"
             [formField]="journeesForm[ligne.index].transport" />
         </td>

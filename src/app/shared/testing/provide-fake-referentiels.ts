@@ -1,0 +1,31 @@
+import { Provider, signal } from '@angular/core';
+import type { DsfrSelectOption } from '@edugouvfr/ngx-dsfr';
+import { ReferentielStore } from '../referentiel-store';
+import { LIEU_CONGES_FERIE } from '../travail-options';
+
+/** Lieux de travail des tests, dans l'ordre renvoyé par l'API. */
+export const FAKE_LIEU_OPTIONS: DsfrSelectOption[] = [
+  { label: 'Télétravail', value: 'teletravail' },
+  { label: 'Congés / Férié', value: LIEU_CONGES_FERIE },
+  { label: 'Delia Rennes (61, Rue Jean Guéhenno)', value: 'agence-rennes' },
+  { label: 'Delia Nantes (11 Imp Juton)', value: 'agence-nantes' },
+  { label: 'Mission 1', value: 'mission-1' },
+  { label: 'Mission 2', value: 'mission-2' },
+];
+
+/** Moyens de transport des tests, option vide comprise. */
+export const FAKE_TRANSPORT_OPTIONS: DsfrSelectOption[] = [
+  { label: '', value: '' },
+  { label: 'Vélo', value: 'velo' },
+  { label: 'Covoiturage', value: 'covoiturage' },
+];
+
+/** Faux `ReferentielStore` : référentiels déjà chargés, aucun appel HTTP. */
+export class FakeReferentielStore {
+  readonly lieuOptions = signal(FAKE_LIEU_OPTIONS).asReadonly();
+  readonly transportOptions = signal(FAKE_TRANSPORT_OPTIONS).asReadonly();
+}
+
+export function provideFakeReferentiels(): Provider {
+  return { provide: ReferentielStore, useClass: FakeReferentielStore };
+}

@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { ConfigurationStore } from './configuration-store';
-import { LIEU_TRAVAIL_OPTIONS } from './travail-options';
+import { FAKE_LIEU_OPTIONS, provideFakeReferentiels } from './testing/provide-fake-referentiels';
 
 describe('ConfigurationStore', () => {
   let store: ConfigurationStore;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [provideFakeReferentiels()] });
     store = TestBed.inject(ConfigurationStore);
   });
 
@@ -17,7 +17,7 @@ describe('ConfigurationStore', () => {
   });
 
   it('should list every known place, configured or not', () => {
-    expect(store.lieux().length).toBe(LIEU_TRAVAIL_OPTIONS.length);
+    expect(store.lieux().length).toBe(FAKE_LIEU_OPTIONS.length);
     expect(store.lieux().every((l) => l.distance === 0)).toBe(true);
     expect(store.lieux()[0].label).toBe('Télétravail');
   });
