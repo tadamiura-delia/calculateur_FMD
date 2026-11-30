@@ -1,4 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  FakeConfigurationStore,
+  provideFakeConfiguration,
+} from '../shared/testing/provide-fake-configuration';
+import { ToasterService } from '../toaster/toaster-service';
 import { provideFakeReferentiels } from '../shared/testing/provide-fake-referentiels';
 import { WorkplaceDistances } from './workplace-distances';
 import { ConfigurationStore } from '../shared/configuration-store';
@@ -10,7 +15,7 @@ describe('WorkplaceDistances', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [WorkplaceDistances],
-      providers: [provideFakeReferentiels()],
+      providers: [provideFakeReferentiels(), provideFakeConfiguration()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(WorkplaceDistances);
@@ -67,6 +72,9 @@ describe('WorkplaceDistances', () => {
     expect(inputs[1].readOnly).toBe(true);
   });
 
+  const fakeStore = () => TestBed.inject(ConfigurationStore) as unknown as FakeConfigurationStore;
+  const toasts = () => TestBed.inject(ToasterService).toasts().map((t) => [t.type, t.message]);
+
   /** Lignes du tableau des distances, cellule par cellule. */
   function lignesDistances(): string[][] {
     const compiled = fixture.nativeElement as HTMLElement;
@@ -79,7 +87,7 @@ describe('WorkplaceDistances', () => {
     component['lieuForm'].lieuTravail().value.set(lieu);
     component['lieuForm'].distance().value.set(distance);
     await fixture.whenStable();
-    component['onSubmit']();
+    await component['onSubmit']();
     await fixture.whenStable();
   }
 
@@ -132,9 +140,37 @@ describe('WorkplaceDistances', () => {
   it('should not save when the form is invalid', async () => {
     component['lieuForm'].lieuTravail().value.set('agence-nantes');
     await fixture.whenStable();
-    component['onSubmit']();
+    await component['onSubmit']();
     await fixture.whenStable();
 
     expect(TestBed.inject(ConfigurationStore).distance('agence-nantes')).toBe(0);
+  });
+
+  it('should reject a distance above 999.9 km, the API limit', async () => {
+    await fillAndSubmit('agence-rennes', '1000');
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('Indiquez une distance d’au plus 999,9 km.');
+    expect(TestBed.inject(ConfigurationStore).distance('agence-rennes')).toBe(0);
+  });
+
+  it('should accept the maximum distance of 999.9 km', async () => {
+    await fillAndSubmit('agence-rennes', '999,9');
+    expect(TestBed.inject(ConfigurationStore).distance('agence-rennes')).toBe(999.9);
+  });
+
+  it('should confirm a saved distance in the toaster', async () => {
+    await fillAndSubmit('agence-rennes', '12');
+    expect(toasts()).toEqual([['success', 'Distance enregistrée.']]);
+  });
+
+  it('should show the API error detail in the toaster when saving fails', async () => {
+    fakeStore().failSavesWith('Lieu de travail inconnu : agence-rennes', 404);
+    await fillAndSubmit('agence-rennes', '12');
+
+    expect(toasts()).toEqual([
+      ['error', 'Distance non enregistrée : Lieu de travail inconnu : agence-rennes'],
+    ]);
+    expect(TestBed.inject(ConfigurationStore).distance('agence-rennes')).toBe(0);
   });
 });

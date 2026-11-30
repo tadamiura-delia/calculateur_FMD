@@ -1,9 +1,11 @@
 import { Component, inject, linkedSignal } from '@angular/core';
-import { applyEach, disabled, form, FormField } from '@angular/forms/signals';
+import { applyEach, disabled, form, FormField, required } from '@angular/forms/signals';
 import { DsfrButtonComponent, DsfrTableComponent, type DsfrColumn } from '@edugouvfr/ngx-dsfr';
 import { SelectField } from '../select-field/select-field';
 import { ConfigurationStore, type SemaineType } from '../shared/configuration-store';
 import { ReferentielStore } from '../shared/referentiel-store';
+import { extractErrorDetail } from '../shared/api-error';
+import { ToasterService } from '../toaster/toaster-service';
 import { LIEU_CONGES_FERIE } from '../shared/travail-options';
 import { isIndexWeekend, JOURS_DE_LA_SEMAINE } from '../shared/dates';
 
@@ -34,6 +36,7 @@ function createJoursPreRemplis(semaine: SemaineType | undefined): JourSemaine[] 
 })
 export class WeekTemplate {
   private readonly store = inject(ConfigurationStore);
+  private readonly toaster = inject(ToasterService);
 
   private readonly referentiels = inject(ReferentielStore);
   protected readonly lieuTravailOptions = this.referentiels.lieuOptions;
@@ -58,11 +61,18 @@ export class WeekTemplate {
       // Samedi et dimanche ne se configurent pas : toute la ligne est figée.
       disabled(jour.lieu, { when: ({ valueOf }) => isIndexWeekend(valueOf(jour.index)) });
       disabled(jour.transport, { when: ({ valueOf }) => isIndexWeekend(valueOf(jour.index)) });
+      // L'API exige un lieu pour chaque jour ; le week-end est déjà rempli.
+      required(jour.lieu, { message: 'Sélectionnez un lieu de travail.' });
     });
   });
 
-  /** Enregistre la semaine type, rangée par indice de jour. */
-  protected apply(): void {
+  /** Enregistre la semaine type, rangée par indice de jour, si chaque jour a un lieu. */
+  protected async apply(): Promise<void> {
+    this.semaineForm().markAsTouched();
+    if (!this.semaineForm().valid()) {
+      return;
+    }
+
     const semaine: { lieu: string; transport: string }[] = Array.from({ length: 7 }, () => ({
       lieu: '',
       transport: '',
@@ -70,6 +80,11 @@ export class WeekTemplate {
     for (const jour of this.jours()) {
       semaine[jour.index] = { lieu: jour.lieu, transport: jour.transport };
     }
-    this.store.saveSemaineType(semaine);
+    try {
+      await this.store.saveSemaineType(semaine);
+      this.toaster.showSuccess('Semaine type enregistrée.');
+    } catch (error) {
+      this.toaster.showError(`Semaine type non enregistrée : ${extractErrorDetail(error)}`);
+    }
   }
 }

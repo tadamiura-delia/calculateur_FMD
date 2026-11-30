@@ -22,6 +22,7 @@ ni validation hiérarchique ni circuit d'approbation.
 | **Aller-retour** | Le double de la distance. Toujours calculé, jamais saisi. |
 | **Semaine type** | Les habitudes hebdomadaires : le lieu et le moyen de transport de chaque jour de la semaine. |
 | **Période** | Intervalle de trois mois sur lequel porte la déclaration. |
+| **Moyen de transport** | Vélo, covoiturage ou « Autre ». Seuls les moyens du référentiel (vélo, covoiturage) ouvrent droit à la prime ; « Autre » couvre tout le reste, y compris l'absence de déplacement. |
 | **Prime** | Montant dû, égal au kilométrage total multiplié par 0,20 €. |
 
 ## Les écrans
@@ -64,6 +65,10 @@ modifié.
    lieu remplace la valeur précédente.
 2. Un lieu jamais configuré vaut **0 km**.
 3. Le lieu et la distance sont obligatoires : sans eux, rien n'est enregistré.
+4. La distance va de **0 à 999,9 km**, avec au plus une décimale.
+5. Un message confirme l'enregistrement (« Distance enregistrée. »). En cas
+   d'échec, un message d'erreur en donne la raison et la distance précédente
+   est conservée.
 
 **Tableau récapitulatif.** Il liste les six lieux, configurés ou non, avec leur
 distance et leur aller-retour. Les lieux jamais renseignés y figurent à 0.
@@ -71,7 +76,7 @@ distance et leur aller-retour. Les lieux jamais renseignés y figurent à 0.
 ### Bloc 2 — Semaine type
 
 Un tableau de sept lignes, du lundi au dimanche. Pour chaque jour, on choisit
-un lieu de travail et un moyen de transport (aucun, vélo ou covoiturage).
+un lieu de travail et un moyen de transport (vélo, covoiturage ou « Autre »).
 
 **Règles**
 
@@ -79,9 +84,15 @@ un lieu de travail et un moyen de transport (aucun, vélo ou covoiturage).
    désactivée, figée sur « Congés / Férié » sans moyen de transport.
 2. Le bouton **« Appliquer la semaine type »** enregistre la semaine. Elle
    remplace celle enregistrée auparavant.
-3. Un jour laissé vide reste vide : il n'y a pas de valeur par défaut.
+3. **Chaque jour ouvré doit avoir un lieu** : tant qu'un jour du lundi au
+   vendredi est vide, la semaine n'est pas enregistrée et le jour concerné
+   affiche « Sélectionnez un lieu de travail. ». Le moyen de transport vaut
+   « Autre » par défaut.
 4. En revenant sur l'écran, le tableau réaffiche la dernière semaine
    enregistrée.
+5. Un message confirme l'enregistrement (« Semaine type enregistrée. »). En
+   cas d'échec, un message d'erreur en donne la raison et la semaine
+   précédente est conservée.
 
 La semaine type est un **gain de temps**, pas une contrainte : elle pré-remplit
 le calendrier, qui reste modifiable jour par jour.
@@ -128,7 +139,7 @@ environ quatre-vingt-dix lignes.
 | Jour | lundi, mardi… | non |
 | Date | JJ/MM/AAAA | non |
 | Lieu | Un des six lieux | oui |
-| Moyen de transport | Aucun, vélo ou covoiturage | oui |
+| Moyen de transport | Vélo, covoiturage ou « Autre » | oui |
 | Distance aller-retour (km) | Déduite du lieu | non |
 
 **Règles**
@@ -139,8 +150,11 @@ environ quatre-vingt-dix lignes.
    transport et à 0 km. Cela vaut même si une distance a été enregistrée pour
    « Congés / Férié », et même si la semaine type dit autre chose.
 3. La distance d'une ligne est l'**aller-retour du lieu choisi**. Elle se
-   recalcule à chaque changement de lieu et ne se saisit jamais.
+   recalcule à chaque changement de lieu ou de moyen de transport et ne se
+   saisit jamais.
 4. Un lieu sans distance configurée compte pour 0 km.
+5. Un jour dont le moyen de transport est **« Autre » compte pour 0 km** :
+   seuls le vélo et le covoiturage ouvrent droit à la prime.
 
 ### Étape 3 — Lire le résultat
 
@@ -152,8 +166,9 @@ Un encadré au-dessus du calendrier affiche en permanence :
 
 Les deux valeurs se mettent à jour à chaque modification du calendrier.
 
-> Le moyen de transport est enregistré à titre d'information : il **n'entre pas
-> dans le calcul** de la prime, qui ne dépend que du kilométrage.
+> Le moyen de transport **conditionne** la prime : un trajet en « Autre » ne
+> compte pas, quel que soit le lieu. Le vélo et le covoiturage sont indemnisés
+> au même taux.
 
 ---
 
@@ -176,10 +191,10 @@ Les deux valeurs se mettent à jour à chaque modification du calendrier.
 
 Ces limites sont connues et assumées à ce stade.
 
-**Rien n'est conservé.** Les distances, la semaine type et le calendrier vivent
-en mémoire du navigateur. **Un rechargement de la page efface tout.** Il n'y a
-ni compte utilisateur réel, ni base de données, ni service distant — l'identité
-affichée dans l'en-tête est figée.
+**Seule la configuration est conservée.** Les distances et la semaine type
+sont enregistrées sur le serveur, pour chaque utilisateur : on les retrouve
+après un rechargement de la page. Le calendrier, lui, vit en mémoire du
+navigateur et un rechargement l'efface.
 
 **Le calendrier ne s'enregistre pas.** Il n'existe aucun bouton pour valider
 une déclaration : le calendrier sert au calcul, à l'écran, et rien n'en sort.

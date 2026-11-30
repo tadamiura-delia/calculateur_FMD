@@ -88,19 +88,29 @@ export class CalendarTable {
   });
 
   /**
-   * Colonnes non éditables du tableau. La distance suit le lieu choisi : elle
-   * est relue dans le store à chaque changement, jamais saisie à la main.
+   * Colonnes non éditables du tableau. La distance suit le lieu et le moyen de
+   * transport choisis : elle est recalculée à chaque changement, jamais saisie.
    */
   protected readonly lignes = computed(() =>
     this.journees().map((journee, index) => ({
       index,
       jour: nomDuJour(journee.date),
       date: enDateFrancaise(journee.date),
-      // Le week-end ne compte jamais, même si « Congés / Férié » a reçu une
-      // distance sur la page de configuration.
-      distance: isWeekend(journee.date) ? 0 : this.store.allerRetour(journee.lieu),
+      distance: this.distanceIndemnisee(journee),
     })),
   );
+
+  /**
+   * Aller-retour qui ouvre droit à la prime. Ne comptent jamais : le week-end,
+   * même si « Congés / Férié » a reçu une distance en configuration, et un trajet
+   * sans moyen de transport indemnisé (« Autre »).
+   */
+  private distanceIndemnisee(journee: Journee): number {
+    if (isWeekend(journee.date) || !journee.transport) {
+      return 0;
+    }
+    return this.store.allerRetour(journee.lieu);
+  }
 
   /** Total des aller-retours de la période, en km. */
   protected readonly totalKm = computed(() =>

@@ -1,6 +1,6 @@
 import { Provider, signal } from '@angular/core';
 import type { DsfrSelectOption } from '@edugouvfr/ngx-dsfr';
-import { ReferentielStore } from '../referentiel-store';
+import { ReferentielStore, TRANSPORT_AUTRE } from '../referentiel-store';
 import { LIEU_CONGES_FERIE } from '../travail-options';
 
 /** Lieux de travail des tests, dans l'ordre renvoyé par l'API. */
@@ -13,9 +13,9 @@ export const FAKE_LIEU_OPTIONS: DsfrSelectOption[] = [
   { label: 'Mission 2', value: 'mission-2' },
 ];
 
-/** Moyens de transport des tests, option vide comprise. */
+/** Moyens de transport des tests, option « Autre » comprise. */
 export const FAKE_TRANSPORT_OPTIONS: DsfrSelectOption[] = [
-  { label: '', value: '' },
+  TRANSPORT_AUTRE,
   { label: 'Vélo', value: 'velo' },
   { label: 'Covoiturage', value: 'covoiturage' },
 ];

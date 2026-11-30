@@ -48,7 +48,7 @@ describe('ReferentielStore', () => {
 
   it('should expose empty lists while loading', () => {
     expect(store.lieuOptions()).toEqual([]);
-    expect(store.transportOptions()).toEqual([{ label: '', value: '' }]);
+    expect(store.transportOptions()).toEqual([{ label: 'Autre', value: '' }]);
     http.expectOne('/api/referentiels/lieux');
     http.expectOne('/api/referentiels/transports');
   });
@@ -62,10 +62,10 @@ describe('ReferentielStore', () => {
     ]);
   });
 
-  it('should put the empty "no transport" option before the transports of the API', async () => {
+  it('should put the "Autre" option, with an empty value, before the transports of the API', async () => {
     await respond(LIEUX, TRANSPORTS);
     expect(store.transportOptions()).toEqual([
-      { label: '', value: '' },
+      { label: 'Autre', value: '' },
       { label: 'Vélo', value: 'velo' },
       { label: 'Covoiturage', value: 'covoiturage' },
     ]);

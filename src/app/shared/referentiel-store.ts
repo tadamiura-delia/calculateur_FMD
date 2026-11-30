@@ -20,8 +20,12 @@ export interface MoyenTransportDto {
   ordre: number;
 }
 
-/** Option vide des transports : permet de ne déclarer aucun moyen de transport. */
-const AUCUN_TRANSPORT: DsfrSelectOption = { label: '', value: '' };
+/**
+ * Option « Autre » des transports : tout moyen hors référentiel, ou aucun.
+ * Sa valeur vide est envoyée à l'API comme `null`, et le trajet ne donne
+ * droit à aucune indemnité kilométrique.
+ */
+export const TRANSPORT_AUTRE: DsfrSelectOption = { label: 'Autre', value: '' };
 
 /**
  * Référentiels de l'application (lieux de travail, moyens de transport),
@@ -50,9 +54,13 @@ export class ReferentielStore {
     })),
   );
 
-  /** Moyens de transport, précédés de l'option vide « aucun transport ». */
+  /**
+   * Option « Autre » suivie des moyens de transport du référentiel.
+   * « Autre » vient en premier : `dsfr-form-select` prend une première option de
+   * valeur vide comme option par défaut, à la place de son « Sélectionner une option ».
+   */
   readonly transportOptions = computed<DsfrSelectOption[]>(() => [
-    AUCUN_TRANSPORT,
+    TRANSPORT_AUTRE,
     ...(this.transports.hasValue() ? this.transports.value() : []).map((transport) => ({
       label: transport.libelle,
       value: transport.code,

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideFakeConfiguration } from '../shared/testing/provide-fake-configuration';
 import { provideFakeReferentiels } from '../shared/testing/provide-fake-referentiels';
 import { Homepage } from './homepage';
 
@@ -16,7 +17,7 @@ describe('Homepage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Homepage],
-      providers: [provideFakeReferentiels()],
+      providers: [provideFakeReferentiels(), provideFakeConfiguration()],
     }).compileComponents();
     fixture = TestBed.createComponent(Homepage);
     component = fixture.componentInstance;

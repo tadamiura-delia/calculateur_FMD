@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideFakeConfiguration } from '../shared/testing/provide-fake-configuration';
 import { provideFakeReferentiels } from '../shared/testing/provide-fake-referentiels';
 import { CalendarTable } from './calendar-table';
 import { ConfigurationStore } from '../shared/configuration-store';
@@ -10,7 +11,7 @@ describe('CalendarTable', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CalendarTable],
-      providers: [provideFakeReferentiels()],
+      providers: [provideFakeReferentiels(), provideFakeConfiguration()],
     }).compileComponents();
     fixture = TestBed.createComponent(CalendarTable);
     host = fixture.nativeElement as HTMLElement;
@@ -99,6 +100,7 @@ describe('CalendarTable', () => {
   it('should show 0 km for a place that was never configured', async () => {
     await periode('2026-09-28', '2026-09-29');
     journeesForm()[0].lieu().value.set('agence-rennes');
+    journeesForm()[0].transport().value.set('velo');
     await fixture.whenStable();
     expect(distanceDe(0)).toBe('0');
   });
@@ -109,6 +111,7 @@ describe('CalendarTable', () => {
     await periode('2026-09-28', '2026-09-29');
 
     journeesForm()[0].lieu().value.set('agence-rennes');
+    journeesForm()[0].transport().value.set('velo');
     await fixture.whenStable();
     expect(distanceDe(0)).toBe('24');
     expect(distanceDe(1)).toBe('0');
@@ -131,7 +134,9 @@ describe('CalendarTable', () => {
     await periode('2026-09-28', '2026-09-30');
 
     journeesForm()[0].lieu().value.set('agence-rennes');
+    journeesForm()[0].transport().value.set('velo');
     journeesForm()[1].lieu().value.set('agence-rennes');
+    journeesForm()[1].transport().value.set('covoiturage');
     await fixture.whenStable();
     expect(resume()).toContain('Total : 48 km');
     expect(resume()).toContain('Prime correspondante : 9.60 €');
@@ -141,12 +146,38 @@ describe('CalendarTable', () => {
     store().save('agence-rennes', 5); // 10 km aller-retour
     await periode('2026-09-28', '2026-09-29');
     journeesForm()[0].lieu().value.set('agence-rennes');
+    journeesForm()[0].transport().value.set('velo');
     await fixture.whenStable();
     expect(resume()).toContain('Prime correspondante : 2.00 €');
 
     const callout = host.querySelector('.fr-callout')!;
     const table = host.querySelector('dsfr-datatable')!;
     expect(callout.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('should count 0 km for a trip with the "Autre" transport, and follow a change', async () => {
+    store().save('agence-rennes', 12); // 24 km aller-retour
+    await periode('2026-09-28', '2026-09-28');
+    journeesForm()[0].lieu().value.set('agence-rennes');
+    await fixture.whenStable();
+    expect(journeesForm()[0].transport().value()).toBe(''); // « Autre »
+    expect(distanceDe(0)).toBe('0');
+    expect(resume()).toContain('Total : 0 km');
+
+    journeesForm()[0].transport().value.set('covoiturage');
+    await fixture.whenStable();
+    expect(distanceDe(0)).toBe('24');
+
+    journeesForm()[0].transport().value.set('');
+    await fixture.whenStable();
+    expect(distanceDe(0)).toBe('0');
+  });
+
+  it('should offer the "Autre" transport option in every row', async () => {
+    await periode('2026-09-28', '2026-09-28');
+    const transport = selecteurs(lignes()[0])[1];
+    const labels = Array.from(transport.options).map((o) => o.textContent!.trim());
+    expect(labels).toContain('Autre');
   });
 
   /** Semaine type : télétravail le lundi, Nantes à vélo le mardi. */
