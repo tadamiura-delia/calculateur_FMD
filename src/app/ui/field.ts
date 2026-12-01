@@ -27,7 +27,7 @@ export class Label {}
       'block h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-sm ' +
       'transition-colors placeholder:text-muted-foreground ' +
       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
-      'disabled:cursor-not-allowed disabled:opacity-50 ' +
+      'disabled:cursor-not-allowed disabled:opacity-50 [&[readonly]]:bg-muted ' +
       'aria-invalid:border-destructive aria-invalid:outline-destructive',
   },
 })

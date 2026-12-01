@@ -1,7 +1,8 @@
 import { Component, inject, linkedSignal } from '@angular/core';
 import { applyEach, disabled, form, FormField, required } from '@angular/forms/signals';
-import { DsfrTableComponent, type DsfrColumn } from '@edugouvfr/ngx-dsfr';
 import { SelectField } from '../select-field/select-field';
+import { Button } from '../ui/button';
+import { TABLE } from '../ui/table';
 import { ConfigurationStore, type SemaineType } from '../shared/configuration-store';
 import { ReferentielStore } from '../shared/referentiel-store';
 import { extractErrorDetail } from '../shared/api-error';
@@ -31,7 +32,7 @@ function createJoursPreRemplis(semaine: SemaineType | undefined): JourSemaine[] 
 /** Semaine type : les habitudes de chaque jour, appliquées ensuite à une période. */
 @Component({
   selector: 'app-week-template',
-  imports: [SelectField, DsfrTableComponent, FormField],
+  imports: [SelectField, Button, TABLE, FormField],
   templateUrl: './week-template.html',
 })
 export class WeekTemplate {
@@ -41,12 +42,6 @@ export class WeekTemplate {
   private readonly referentiels = inject(ReferentielStore);
   protected readonly lieuTravailOptions = this.referentiels.lieuOptions;
   protected readonly transportOptions = this.referentiels.transportOptions;
-
-  protected readonly colonnes: DsfrColumn[] = [
-    { field: 'nom', label: 'Jour' },
-    { field: 'lieu', label: 'Lieu de travail' },
-    { field: 'transport', label: 'Moyen de transport' },
-  ];
 
   /**
    * `linkedSignal` : les lignes repartent de la semaine enregistrée, tout en
