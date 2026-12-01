@@ -1,37 +1,46 @@
 @if (lignes().length) {
-  <div class="fr-callout fr-mt-4w" aria-live="polite">
-    <p class="fr-callout__title">Total : {{ totalKm() }} km</p>
-    <p class="fr-callout__text">Prime correspondante : {{ primeEuros() }} €</p>
+  <div appCard class="mt-8" aria-live="polite">
+    <p class="m-0 text-lg font-semibold">Total : {{ totalKm() }} km</p>
+    <p class="m-0 text-muted-foreground">Prime correspondante : {{ primeEuros() }} €</p>
   </div>
 
-  <dsfr-datatable
-    tableId="calendrier"
-    dataKey="date"
-    caption="Journées de la période sélectionnée"
-    [columns]="colonnes"
-    [data]="lignes()">
-    <ng-template #tableBodyTemplate let-ligne>
-      <tr>
-        <td>{{ ligne.jour }}</td>
-        <td>{{ ligne.date }}</td>
-        <td>
-          <app-select-field
-            [label]="'Lieu du ' + ligne.jour + ' ' + ligne.date"
-            [labelSrOnly]="true"
-            [options]="lieuTravailOptions()"
-            [inputId]="'lieu-' + ligne.index"
-            [formField]="journeesForm[ligne.index].lieu" />
-        </td>
-        <td>
-          <app-select-field
-            [label]="'Moyen de transport du ' + ligne.jour + ' ' + ligne.date"
-            [labelSrOnly]="true"
-            [options]="transportOptions()"
-            [inputId]="'transport-' + ligne.index"
-            [formField]="journeesForm[ligne.index].transport" />
-        </td>
-        <td>{{ ligne.distance }}</td>
-      </tr>
-    </ng-template>
-  </dsfr-datatable>
+  <div appTableContainer class="mt-6">
+    <table appTable>
+      <caption>Journées de la période sélectionnée</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jour</th>
+          <th scope="col">Date</th>
+          <th scope="col">Lieu</th>
+          <th scope="col">Moyen de transport</th>
+          <th scope="col" class="text-right">Distance aller-retour (km)</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (ligne of lignes(); track ligne.index) {
+          <tr>
+            <td>{{ ligne.jour }}</td>
+            <td>{{ ligne.date }}</td>
+            <td class="min-w-48">
+              <app-select-field
+                [label]="'Lieu du ' + ligne.jour + ' ' + ligne.date"
+                [labelSrOnly]="true"
+                [options]="lieuTravailOptions()"
+                [inputId]="'lieu-' + ligne.index"
+                [formField]="journeesForm[ligne.index].lieu" />
+            </td>
+            <td class="min-w-48">
+              <app-select-field
+                [label]="'Moyen de transport du ' + ligne.jour + ' ' + ligne.date"
+                [labelSrOnly]="true"
+                [options]="transportOptions()"
+                [inputId]="'transport-' + ligne.index"
+                [formField]="journeesForm[ligne.index].transport" />
+            </td>
+            <td class="text-right tabular-nums">{{ ligne.distance }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 }

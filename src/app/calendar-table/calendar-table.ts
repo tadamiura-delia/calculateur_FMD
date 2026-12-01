@@ -1,7 +1,8 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { applyEach, disabled, form, FormField } from '@angular/forms/signals';
-import { DsfrTableComponent, type DsfrColumn } from '@edugouvfr/ngx-dsfr';
 import { SelectField } from '../select-field/select-field';
+import { Card } from '../ui/surface';
+import { TABLE } from '../ui/table';
 import { ConfigurationStore, type SemaineType } from '../shared/configuration-store';
 import { ReferentielStore } from '../shared/referentiel-store';
 import { LIEU_CONGES_FERIE } from '../shared/travail-options';
@@ -42,7 +43,7 @@ function journeePreremplie(date: string, semaine: SemaineType | undefined): Jour
 /** Calendrier éditable de la période, et son récapitulatif kilomètres / prime. */
 @Component({
   selector: 'app-calendar-table',
-  imports: [SelectField, DsfrTableComponent, FormField],
+  imports: [SelectField, FormField, Card, TABLE],
   templateUrl: './calendar-table.html',
 })
 export class CalendarTable {
@@ -54,14 +55,6 @@ export class CalendarTable {
   private readonly referentiels = inject(ReferentielStore);
   protected readonly lieuTravailOptions = this.referentiels.lieuOptions;
   protected readonly transportOptions = this.referentiels.transportOptions;
-
-  protected readonly colonnes: DsfrColumn[] = [
-    { field: 'jour', label: 'Jour' },
-    { field: 'date', label: 'Date' },
-    { field: 'lieu', label: 'Lieu' },
-    { field: 'transport', label: 'Moyen de transport' },
-    { field: 'distance', label: 'Distance aller-retour (km)' },
-  ];
 
   /**
    * Une entrée par jour de la période.
@@ -112,9 +105,15 @@ export class CalendarTable {
     return this.store.allerRetour(journee.lieu);
   }
 
-  /** Total des aller-retours de la période, en km. */
-  protected readonly totalKm = computed(() =>
-    this.lignes().reduce((total, ligne) => total + ligne.distance, 0),
+  /**
+   * Total des aller-retours de la période, en km.
+   *
+   * Les distances ont au plus une décimale, mais additionner des flottants
+   * (22,4 + 22,4 + …) accumule des erreurs d'arrondi (895,9999999999994).
+   * On additionne donc des dixièmes de km, entiers, avant de revenir en km.
+   */
+  protected readonly totalKm = computed(
+    () => this.lignes().reduce((dixiemes, ligne) => dixiemes + Math.round(ligne.distance * 10), 0) / 10,
   );
 
   /** Prime correspondante, en euros et à deux décimales. */
