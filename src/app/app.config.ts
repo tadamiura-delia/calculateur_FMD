@@ -11,6 +11,7 @@ import {
   UserActivityService,
   withAutoRefreshToken,
 } from 'keycloak-angular';
+import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 
 /** Le jeton n'est ajouté qu'aux appels de notre API (URL relatives `/api/...`). */
@@ -24,7 +25,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideKeycloak({
       config: {
-        url: 'http://localhost:8180',
+        url: environment.keycloakUrl,
         realm: 'prime-transport',
         clientId: 'angular-front',
       },

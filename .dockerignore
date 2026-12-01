@@ -1,0 +1,8 @@
+# Ce qui n'a pas à être envoyé au build Docker.
+node_modules/
+dist/
+.angular/
+.git/
+.claude/
+.vscode/
+coverage/

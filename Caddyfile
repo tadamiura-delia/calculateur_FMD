@@ -1,0 +1,32 @@
+# Point d'entrée unique de la recette : https://{$DOMAINE}
+# Avec un vrai nom de domaine, Caddy obtient et renouvelle seul le certificat Let's Encrypt.
+# Avec DOMAINE=localhost (répétition en local), il utilise un certificat de sa propre autorité.
+{$DOMAINE} {
+	encode zstd gzip
+
+	# API Spring Boot. Caddy ajoute les en-têtes X-Forwarded-* tout seul.
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	# Keycloak, démarré avec KC_HTTP_RELATIVE_PATH=/auth.
+	handle /auth/* {
+		reverse_proxy keycloak:8080
+	}
+
+	# Front Angular : les fichiers du build, et index.html pour les routes de l'application
+	# (/admin/referentiels...) afin qu'un rechargement de page ne donne pas une 404.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+
+		# Les fichiers hachés (main-XXXX.js...) changent de nom à chaque build : cache long.
+		@hashed path_regexp \-[A-Za-z0-9]{8}\.(js|css)$
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		# Tout le reste, dont index.html servi pour n'importe quelle route, est revalidé à chaque
+		# visite : c'est index.html qui pointe vers les fichiers hachés du dernier build.
+		@notHashed not path_regexp \-[A-Za-z0-9]{8}\.(js|css)$
+		header @notHashed Cache-Control "no-cache"
+	}
+}
