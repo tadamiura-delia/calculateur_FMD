@@ -23,7 +23,7 @@ import {
   type Periode,
 } from '../shared/dates';
 
-/** Format produit par un champ de date DSFR : « AAAA-MM-JJ ». */
+/** Format ISO d'une date : « AAAA-MM-JJ ». */
 const ISO_DATE = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
 
 /** Une année sur quatre chiffres. */

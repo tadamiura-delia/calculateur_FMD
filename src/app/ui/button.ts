@@ -10,8 +10,7 @@ export type ButtonSize = 'default' | 'sm' | 'lg' | 'icon';
  */
 const BASE =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ' +
-  // `bg-none` : le DSFR souligne les liens avec un `background-image`, pas un `text-decoration`.
-  'cursor-pointer bg-none no-underline transition-colors ' +
+  'cursor-pointer no-underline transition-colors ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
   'disabled:pointer-events-none disabled:opacity-50 ' +
   "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0";

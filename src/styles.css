@@ -1,23 +1,8 @@
 /*
- * Identité visuelle v2, alignée sur give-me-five (Tailwind + tokens shadcn).
- *
- * Transition, tant que des composants DSFR restent à migrer :
- * - le DSFR est rangé dans la couche `dsfr`, la plus basse : ses règles sur
- *   les éléments nus (`a`, `button`, `h2`…) ne l'emportent plus sur les
- *   utilitaires Tailwind ;
- * - le préflight de Tailwind n'est pas importé (sa remise à zéro casserait
- *   les composants DSFR). Les deux changent à l'étape de nettoyage.
+ * Identité visuelle v2, alignée sur give-me-five : Tailwind v4 et les tokens
+ * shadcn (style « new-york », base slate) de ce projet.
  */
-@layer dsfr, theme, base, components, utilities;
-/*
- * `url()` : Tailwind laisse ces imports au bundler (esbuild), qui sait retirer
- * le `@charset` des fichiers DSFR ; inlinés par Tailwind, il se retrouverait
- * au milieu de la feuille (avertissement « @charset must be the first rule »).
- */
-@import url('@gouvfr/dsfr/dist/dsfr/dsfr.main.min.css') layer(dsfr);
-@import url('@gouvfr/dsfr/dist/utility/utility.main.min.css') layer(dsfr);
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities);
+@import 'tailwindcss';
 
 /* Le mode sombre (classe `.dark` sur <html>) est préparé mais pas encore activé. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -126,4 +111,25 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   --font-sans: 'ITC Avant Garde', ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Styles de base, comme dans give-me-five : la couleur de bordure par défaut
+ * suit le token `--border` (Tailwind v4 utilise sinon `currentColor`), et la
+ * page prend le fond, le texte et la police du thème.
+ */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 }

@@ -66,8 +66,8 @@ export class ReferentielStore {
 
   /**
    * Option « Autre » suivie des moyens de transport du référentiel.
-   * « Autre » vient en premier : `dsfr-form-select` prend une première option de
-   * valeur vide comme option par défaut, à la place de son « Sélectionner une option ».
+   * « Autre » vient en premier : option de valeur vide, elle est sélectionnée par
+   * défaut et `app-select-field` n'ajoute alors pas son « Sélectionnez une option ».
    */
   readonly transportOptions = computed<SelectOption[]>(() => [
     TRANSPORT_AUTRE,

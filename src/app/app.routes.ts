@@ -17,11 +17,6 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./admin-referentiels/admin-referentiels').then((m) => m.AdminReferentiels),
   },
-  // Vitrine temporaire des briques d'interface v2, supprimée à l'étape de nettoyage.
-  {
-    path: 'demo-ui',
-    loadComponent: () => import('./ui-demo/ui-demo').then((m) => m.UiDemo),
-  },
   {
     path: '**',
     redirectTo: '',
