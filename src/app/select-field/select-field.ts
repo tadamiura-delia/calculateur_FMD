@@ -12,6 +12,10 @@ import { FIELD, type SelectOption } from '../ui/field';
  *
  * La sélection est portée par `[selected]` sur chaque option : elle reste
  * juste même quand les options (chargées depuis l'API) arrivent après la valeur.
+ *
+ * Une valeur qui ne correspond à aucune option (lieu supprimé du référentiel,
+ * options pas encore chargées) affiche aussi « Sélectionnez une option », au
+ * lieu de laisser le navigateur montrer la première option venue.
  */
 @Component({
   selector: 'app-select-field',
@@ -31,8 +35,8 @@ import { FIELD, type SelectOption } from '../ui/field';
       (change)="value.set(liste.value)"
       (focusout)="touch.emit()"
     >
-      @if (hasPlaceholder()) {
-        <option value="" disabled [selected]="value() === ''">Sélectionnez une option</option>
+      @if (hasPlaceholder() || !isValeurConnue()) {
+        <option value="" disabled [selected]="!isValeurConnue()">Sélectionnez une option</option>
       }
       @for (option of options(); track option.value) {
         <option [value]="option.value" [selected]="option.value === value()">
@@ -67,6 +71,11 @@ export class SelectField implements FormValueControl<string> {
 
   protected readonly hasPlaceholder = computed(() =>
     this.options().every((option) => option.value !== ''),
+  );
+
+  /** Vrai si la valeur courante correspond à l'une des options. */
+  protected readonly isValeurConnue = computed(() =>
+    this.options().some((option) => option.value === this.value()),
   );
 
   protected readonly message = computed(() =>

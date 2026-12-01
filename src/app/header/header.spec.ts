@@ -11,10 +11,16 @@ import { getInitiales, Header } from './header';
 const ALICE: FakeKeycloakUser = { username: 'alice', roles: ['user'] };
 const BOB: FakeKeycloakUser = { username: 'bob', roles: ['user', 'admin'] };
 
+/** Routes vides : seul compte le lien actif du menu. */
+const ROUTES = [
+  { path: 'configuration', children: [] },
+  { path: 'admin/referentiels', children: [] },
+];
+
 async function createHeader(user: FakeKeycloakUser = ALICE) {
   await TestBed.configureTestingModule({
     imports: [Header],
-    providers: [provideRouter([]), provideFakeKeycloak(user)],
+    providers: [provideRouter(ROUTES), provideFakeKeycloak(user)],
   }).compileComponents();
 
   const fixture = TestBed.createComponent(Header);
@@ -85,18 +91,68 @@ describe('Header', () => {
     expect(menuLabels(aliceHeader)).not.toContain('Administration');
   });
 
-  it('should navigate to the configuration page when its entry is selected', async () => {
+  /** Ouvre le menu et place le focus sur l'entrée portant ce libellé. */
+  async function focusEntry(fixture: { whenStable(): Promise<unknown> }, element: HTMLElement, label: string) {
+    trigger(element).click();
+    await fixture.whenStable();
+    const item = menuItems(element).find((i) => i.textContent?.includes(label))!;
+    item.focus();
+    await fixture.whenStable();
+    return item;
+  }
+
+  const pressEnter = (item: HTMLElement) =>
+    item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+
+  it('should render the configuration and administration entries as real links', async () => {
+    const { element } = await createHeader(BOB);
+    const href = (label: string) =>
+      menuItems(element).find((i) => i.textContent?.includes(label))!.getAttribute('href');
+    expect(href('Configuration')).toBe('/configuration');
+    expect(href('Administration')).toBe('/admin/referentiels');
+  });
+
+  it('should mark the entry of the current page with aria-current', async () => {
+    const { fixture, element } = await createHeader(BOB);
+    await TestBed.inject(Router).navigateByUrl('/configuration');
+    await fixture.whenStable();
+    const ariaCurrent = (label: string) =>
+      menuItems(element).find((i) => i.textContent?.includes(label))!.getAttribute('aria-current');
+    expect(ariaCurrent('Configuration')).toBe('page');
+    expect(ariaCurrent('Administration')).toBeNull();
+  });
+
+  it('should navigate once to the configuration page when its link is clicked', async () => {
     const { fixture, element } = await createHeader();
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
 
-    trigger(element).click();
-    await fixture.whenStable();
-    menuItems(element).find((item) => item.textContent?.includes('Configuration'))!.click();
+    const item = await focusEntry(fixture, element, 'Configuration');
+    item.click();
 
-    expect(navigate).toHaveBeenCalledWith('/configuration');
+    // Le routerLink navigue ; le menu ne relance pas une seconde navigation.
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(router.serializeUrl(navigate.mock.calls[0][0] as never)).toBe('/configuration');
     await fixture.whenStable();
     expect(trigger(element).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('should navigate to the configuration page when its entry is chosen with the keyboard', async () => {
+    const { fixture, element } = await createHeader();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+    pressEnter(await focusEntry(fixture, element, 'Configuration'));
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/configuration');
+  });
+
+  it('should navigate to the administration page when an admin chooses its entry with the keyboard', async () => {
+    const { fixture, element } = await createHeader(BOB);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+    pressEnter(await focusEntry(fixture, element, 'Administration'));
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/admin/referentiels');
   });
 
   it('should log out from Keycloak when the logout entry is selected', async () => {

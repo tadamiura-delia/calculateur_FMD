@@ -81,10 +81,11 @@ export class DateField implements FormValueControl<string> {
     this.touched() ? this.errors()[0]?.message : undefined,
   );
 
-  protected readonly describedBy = computed(() =>
-    [`${this.inputId()}-hint`, this.message() && `${this.inputId()}-message`]
-      .filter(Boolean)
-      .join(' '),
+  protected readonly describedBy = computed(
+    () =>
+      [this.hint() && `${this.inputId()}-hint`, this.message() && `${this.inputId()}-message`]
+        .filter(Boolean)
+        .join(' ') || null,
   );
 
   /** Ouvre le calendrier du navigateur sur le champ date masqué. */

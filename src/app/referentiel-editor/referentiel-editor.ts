@@ -145,16 +145,25 @@ export class ReferentielEditor {
     // la ferment, et le focus revient sur le bouton « Supprimer » d'origine.
     // Le focus initial va sur « Annuler », premier bouton : pas de suppression
     // par un simple Entrée.
-    this.fenetreSuppression = this.dialog.open(this.confirmationSuppression(), {
+    const fenetre = this.dialog.open(this.confirmationSuppression(), {
       role: 'alertdialog',
       ariaLabelledBy: `${this.type()}-suppression-titre`,
       ariaDescribedBy: `${this.type()}-suppression-description`,
     });
+    // Quelle que soit la façon de fermer (boutons, Échap, clic à l'extérieur),
+    // l'état est remis à zéro une fois la fenêtre retirée : le titre ne
+    // s'affiche jamais vide pendant la fermeture.
+    fenetre.closed.subscribe(() => {
+      this.aSupprimer.set(undefined);
+      if (this.fenetreSuppression === fenetre) {
+        this.fenetreSuppression = undefined;
+      }
+    });
+    this.fenetreSuppression = fenetre;
   }
 
   protected cancelDelete(): void {
     this.fenetreSuppression?.close();
-    this.aSupprimer.set(undefined);
   }
 
   protected async confirmDelete(): Promise<void> {

@@ -171,6 +171,32 @@ describe('ReferentielEditor', () => {
     expect(component()['aSupprimer']()).toBeUndefined();
   });
 
+  it('should forget the pending deletion when the confirmation is closed with Escape', async () => {
+    await createEditor('lieux');
+    host.querySelector<HTMLElement>('[aria-label="Supprimer Mission 2"]')!.click();
+    await fixture.whenStable();
+    expect(component()['aSupprimer']()?.code).toBe('mission-2');
+
+    fenetre()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+    await fixture.whenStable();
+    expect(fenetre()).toBeNull();
+    expect(admin.delete).not.toHaveBeenCalled();
+    expect(component()['aSupprimer']()).toBeUndefined();
+  });
+
+  it('should keep the label in the title until the confirmation is gone', async () => {
+    await createEditor('lieux');
+    host.querySelector<HTMLElement>('[aria-label="Supprimer Mission 2"]')!.click();
+    await fixture.whenStable();
+    const titre = document.getElementById('lieux-suppression-titre')!;
+
+    boutonDeLaFenetre('Annuler').click();
+    fixture.detectChanges();
+    // Retiré du document, le titre n'a jamais été rendu vide.
+    expect(titre.isConnected).toBe(false);
+    expect(titre.textContent).toContain('Mission 2');
+  });
+
   it('should show the API refusal when a deletion fails', async () => {
     await createEditor('lieux');
     admin.delete.mockRejectedValue(conflit('Le lieu agence-rennes est encore utilisé'));

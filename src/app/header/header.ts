@@ -1,7 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Menu, MenuItem, MenuTrigger } from '@angular/aria/menu';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { UtilisateurConnecte } from '../shared/utilisateur-connecte';
 
 /** Entrées du menu de l'avatar. */
@@ -26,7 +26,7 @@ export function getInitiales(nom: string): string {
  */
 @Component({
   selector: 'app-header',
-  imports: [NgOptimizedImage, RouterLink, Menu, MenuItem, MenuTrigger],
+  imports: [NgOptimizedImage, RouterLink, RouterLinkActive, Menu, MenuItem, MenuTrigger],
   templateUrl: './header.html',
 })
 export class Header {
@@ -37,13 +37,36 @@ export class Header {
 
   protected readonly initiales = getInitiales(this.utilisateur.nom);
 
+  /**
+   * Vrai quand la sélection en cours vient d'un clic sur un lien du menu.
+   * Le `routerLink` (ou le navigateur, pour un Ctrl+clic) s'en charge déjà :
+   * `onAction` ne doit pas naviguer une seconde fois.
+   */
+  private clicLien = false;
+
+  /**
+   * Appelé au clic sur un lien, avant que le menu ne signale la sélection
+   * (le clic remonte du lien vers le menu).
+   */
+  protected markClicLien(): void {
+    this.clicLien = true;
+  }
+
   protected onAction(action: ActionMenu | undefined): void {
+    // Au clavier, le menu bloque l'activation native du lien (`preventDefault`
+    // sur Entrée et Espace) : c'est alors à nous de naviguer.
+    const auClavier = !this.clicLien;
+    this.clicLien = false;
     switch (action) {
       case 'configuration':
-        void this.router.navigateByUrl('/configuration');
+        if (auClavier) {
+          void this.router.navigateByUrl('/configuration');
+        }
         break;
       case 'administration':
-        void this.router.navigateByUrl('/admin/referentiels');
+        if (auClavier) {
+          void this.router.navigateByUrl('/admin/referentiels');
+        }
         break;
       case 'deconnexion':
         void this.utilisateur.logout();

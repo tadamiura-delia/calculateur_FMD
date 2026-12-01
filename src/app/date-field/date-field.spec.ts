@@ -141,6 +141,13 @@ describe('DateField', () => {
     expect(visible().getAttribute('aria-describedby')).toBe('from-hint from-message');
   });
 
+  it('should render no hint and no aria-describedby when the hint is empty', async () => {
+    fixture.componentRef.setInput('hint', '');
+    await fixture.whenStable();
+    expect(host.querySelector('[appFieldHint]')).toBeNull();
+    expect(visible().hasAttribute('aria-describedby')).toBe(false);
+  });
+
   it('should hide the calendar button when the browser cannot open one', async () => {
     const vrai = HTMLInputElement.prototype.showPicker;
     delete (HTMLInputElement.prototype as Partial<HTMLInputElement>).showPicker;

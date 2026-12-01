@@ -32,9 +32,9 @@
         aria-label="Mon espace"
         (itemSelected)="onAction($event)"
         class="absolute right-0 top-full z-50 mt-2 min-w-48 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md data-[visible=false]:hidden">
-        <div ngMenuItem value="configuration" class="flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent data-[active=true]:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">Configuration</div>
+        <a ngMenuItem value="configuration" routerLink="/configuration" routerLinkActive="font-semibold" ariaCurrentWhenActive="page" (click)="markClicLien()" class="flex cursor-pointer text-popover-foreground no-underline select-none items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent data-[active=true]:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">Configuration</a>
         @if (utilisateur.isAdmin) {
-          <div ngMenuItem value="administration" class="flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent data-[active=true]:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">Administration</div>
+          <a ngMenuItem value="administration" routerLink="/admin/referentiels" routerLinkActive="font-semibold" ariaCurrentWhenActive="page" (click)="markClicLien()" class="flex cursor-pointer text-popover-foreground no-underline select-none items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent data-[active=true]:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">Administration</a>
         }
         <hr class="-mx-1 my-1 h-px border-0 bg-border" />
         <div ngMenuItem value="deconnexion" class="flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent data-[active=true]:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">Se déconnecter</div>

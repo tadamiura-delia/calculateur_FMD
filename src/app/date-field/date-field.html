@@ -52,7 +52,9 @@
   />
 </div>
 
-<p appFieldHint [id]="inputId() + '-hint'">{{ hint() }}</p>
+@if (hint()) {
+  <p appFieldHint [id]="inputId() + '-hint'">{{ hint() }}</p>
+}
 @if (message(); as message) {
   <p appFieldError [id]="inputId() + '-message'">{{ message }}</p>
 }
