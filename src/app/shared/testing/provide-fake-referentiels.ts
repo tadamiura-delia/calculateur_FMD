@@ -1,5 +1,5 @@
 import { Provider, signal } from '@angular/core';
-import type { DsfrSelectOption } from '@edugouvfr/ngx-dsfr';
+import type { SelectOption } from '../../ui/field';
 import {
   LieuTravailDto,
   MoyenTransportDto,
@@ -9,7 +9,7 @@ import {
 import { LIEU_CONGES_FERIE } from '../travail-options';
 
 /** Lieux de travail des tests, dans l'ordre renvoyé par l'API. */
-export const FAKE_LIEU_OPTIONS: DsfrSelectOption[] = [
+export const FAKE_LIEU_OPTIONS: SelectOption[] = [
   { label: 'Télétravail', value: 'teletravail' },
   { label: 'Congés / Férié', value: LIEU_CONGES_FERIE },
   { label: 'Delia Rennes (61, Rue Jean Guéhenno)', value: 'agence-rennes' },
@@ -19,7 +19,7 @@ export const FAKE_LIEU_OPTIONS: DsfrSelectOption[] = [
 ];
 
 /** Moyens de transport des tests, option « Autre » comprise. */
-export const FAKE_TRANSPORT_OPTIONS: DsfrSelectOption[] = [
+export const FAKE_TRANSPORT_OPTIONS: SelectOption[] = [
   TRANSPORT_AUTRE,
   { label: 'Vélo', value: 'velo' },
   { label: 'Covoiturage', value: 'covoiturage' },

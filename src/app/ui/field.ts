@@ -1,5 +1,11 @@
 import { Directive } from '@angular/core';
 
+/** Option d'une liste déroulante. */
+export interface SelectOption {
+  readonly label: string;
+  readonly value: string;
+}
+
 /** Intitulé d'un champ : `<label appLabel for="…">`. */
 @Directive({
   selector: 'label[appLabel], legend[appLabel]',

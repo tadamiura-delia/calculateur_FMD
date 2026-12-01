@@ -29,7 +29,7 @@ describe('WorkplaceDistances', () => {
 
   it('should render every option of the model', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const labels = Array.from(compiled.querySelectorAll<HTMLOptionElement>('form .fr-select option'))
+    const labels = Array.from(compiled.querySelectorAll<HTMLOptionElement>('form select option'))
       .filter((option) => !option.disabled)
       .map((option) => option.textContent?.trim());
     expect(labels).toEqual(component['lieuTravailOptions']().map((option) => option.label));
@@ -40,13 +40,13 @@ describe('WorkplaceDistances', () => {
     compiled.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
 
-    expect(compiled.querySelector('.fr-message')?.textContent).toContain('Sélectionnez un lieu de travail.');
+    expect(compiled.querySelector('[appFieldError]')?.textContent).toContain('Sélectionnez un lieu de travail.');
   });
 
   it('should write the selected option into the form model', async () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const select = compiled.querySelector<HTMLSelectElement>('.fr-select')!;
-    select.selectedIndex = 2; // l'option 0 est le placeholder ajouté par le DSFR
+    const select = compiled.querySelector<HTMLSelectElement>('form select')!;
+    select.selectedIndex = 2; // l'option 0 est « Sélectionnez une option »
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
 
@@ -56,20 +56,19 @@ describe('WorkplaceDistances', () => {
   it('should compute the round trip as twice the distance, in a read-only field', async () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
-    const select = compiled.querySelector<HTMLSelectElement>('.fr-select')!;
+    const select = compiled.querySelector<HTMLSelectElement>('form select')!;
     select.selectedIndex = 1;
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
 
-    const distance = compiled.querySelector<HTMLInputElement>('input.fr-input')!;
+    const distance = compiled.querySelector<HTMLInputElement>('input#distance')!;
     distance.value = '12';
     distance.dispatchEvent(new Event('input'));
     await fixture.whenStable();
 
-    const inputs = compiled.querySelectorAll<HTMLInputElement>('input.fr-input');
-    expect(inputs.length).toBe(2);
-    expect(inputs[1].value).toBe('24');
-    expect(inputs[1].readOnly).toBe(true);
+    const allerRetour = compiled.querySelector<HTMLInputElement>('input[name="allerRetour"]')!;
+    expect(allerRetour.value).toBe('24');
+    expect(allerRetour.readOnly).toBe(true);
   });
 
   const fakeStore = () => TestBed.inject(ConfigurationStore) as unknown as FakeConfigurationStore;

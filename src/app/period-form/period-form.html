@@ -1,6 +1,10 @@
-<form [formRoot]="periodeForm" (submit)="onSubmit()">
-  <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--bottom">
-    <div class="fr-col-12 fr-col-md-4">
+<!--
+  Les champs sont alignés par le haut : intitulé puis champ, l'aide et l'erreur
+  en dessous. Un champ sans aide ne décale donc pas ses voisins.
+-->
+<form [formRoot]="periodeForm" (submit)="onSubmit()" class="space-y-6">
+  <div class="grid items-start gap-6 md:grid-cols-3">
+    <div>
       <app-select-field
         label="Trimestre"
         inputId="trimestre"
@@ -8,7 +12,7 @@
         [formField]="periodeForm.trimestre" />
     </div>
 
-    <div class="fr-col-12 fr-col-md-4">
+    <div>
       <app-text-field
         label="Année"
         inputId="annee"
@@ -19,8 +23,8 @@
     </div>
   </div>
 
-  <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--bottom">
-    <div class="fr-col-12 fr-col-md-4">
+  <div class="grid items-start gap-6 md:grid-cols-3">
+    <div>
       <app-date-field
         label="Date de début *"
         inputId="from"
@@ -28,7 +32,7 @@
         [formField]="periodeForm.from" />
     </div>
 
-    <div class="fr-col-12 fr-col-md-4">
+    <div>
       <app-date-field
         label="Date de fin *"
         inputId="to"
@@ -36,8 +40,9 @@
         [formField]="periodeForm.to" />
     </div>
 
-    <div class="fr-col-12 fr-col-md-4">
-      <dsfr-button type="submit" label="Valider" />
+    <!-- Décalé d'un intitulé (0,875 rem) et de son espacement (0,5 rem) pour s'aligner sur les champs. -->
+    <div class="md:pt-5.5">
+      <button appButton type="submit">Valider</button>
     </div>
   </div>
 </form>

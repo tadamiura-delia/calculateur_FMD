@@ -1,28 +1,40 @@
+<label appLabel [for]="inputId()">{{ label() }}</label>
+
 <div class="date-field">
-  <dsfr-form-input
+  <input
+    appInput
+    #champ
     type="text"
-    [hint]="hint()"
+    [id]="inputId()"
+    [name]="inputId()"
     placeholder="JJ/MM/AAAA"
     autocomplete="off"
-    inputWrapMode="action"
-    buttonType="button"
-    buttonVariant="tertiary"
-    [maxLength]="10"
-    [buttonIcon]="calendrierDisponible ? 'fr-icon-calendar-line' : undefined"
-    [buttonAriaLabel]="'Choisir « ' + label() + ' » dans le calendrier'"
-    (buttonSelect)="openCalendrier()"
-    [label]="label()"
-    [name]="inputId()"
-    [inputId]="inputId()"
+    maxlength="10"
+    [class.pr-11]="calendrierDisponible"
     [required]="required()"
     [disabled]="disabled()"
-    [message]="message()"
-    [messageSeverity]="message() ? 'error' : undefined"
-    [ngModel]="texte()"
-    [ngModelOptions]="{ standalone: true }"
-    (ngModelChange)="texte.set($event ?? '')"
+    [attr.aria-invalid]="message() ? true : null"
+    [attr.aria-describedby]="describedBy()"
+    [value]="texte()"
+    (input)="texte.set(champ.value)"
     (focusout)="touch.emit()"
   />
+
+  @if (calendrierDisponible) {
+    <button
+      appButton
+      variant="ghost"
+      size="icon"
+      type="button"
+      class="absolute right-0 top-0"
+      [disabled]="disabled()"
+      [attr.aria-label]="'Choisir « ' + label() + ' » dans le calendrier'"
+      (click)="openCalendrier()">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+      </svg>
+    </button>
+  }
 
   <!--
     Ce champ n'est jamais saisi : il ne sert qu'à héberger le calendrier natif,
@@ -39,3 +51,8 @@
     (change)="surChoixCalendrier($event)"
   />
 </div>
+
+<p appFieldHint [id]="inputId() + '-hint'">{{ hint() }}</p>
+@if (message(); as message) {
+  <p appFieldError [id]="inputId() + '-message'">{{ message }}</p>
+}

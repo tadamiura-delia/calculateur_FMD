@@ -181,14 +181,11 @@ describe('PeriodForm', () => {
     expect(emis).toEqual([{ from: '2026-01-01', to: '2026-03-31' }]);
   });
 
-  it('should align every row on its bottom edge, with no custom offset', () => {
-    const rangees = Array.from(host.querySelectorAll('.fr-grid-row'));
+  it('should align every row on its top edge, so a field without hint stays level', () => {
+    const rangees = Array.from(host.querySelectorAll('form > div'));
     expect(rangees.length).toBe(2);
     for (const rangee of rangees) {
-      expect(rangee.classList.contains('fr-grid-row--bottom')).toBe(true);
-      expect(rangee.classList.contains('fr-grid-row--top')).toBe(false);
+      expect(rangee.classList).toContain('items-start');
     }
-    // Plus aucune classe maison : l'alignement vient entièrement du DSFR.
-    expect(host.querySelector('.period-form__submit')).toBeNull();
   });
 });

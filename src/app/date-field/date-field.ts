@@ -1,7 +1,7 @@
 import { Component, computed, ElementRef, input, model, output, viewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { transformedValue, type FormValueControl, type ValidationError } from '@angular/forms/signals';
-import { DsfrFormInputComponent } from '@edugouvfr/ngx-dsfr';
+import { Button } from '../ui/button';
+import { FIELD } from '../ui/field';
 
 /** Date au format français « JJ/MM/AAAA ». */
 const FRENCH_DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
@@ -21,7 +21,7 @@ export function isoToFrench(value: string): string {
 }
 
 /**
- * Champ de date DSFR affiché en « JJ/MM/AAAA », avec accès au calendrier natif.
+ * Champ de date affiché en « JJ/MM/AAAA », avec accès au calendrier natif.
  *
  * Un `<input type="date">` visible ne convenait pas : c'est un éditeur segmenté
  * dont le navigateur impose *à la fois* le format affiché (celui de sa propre
@@ -38,7 +38,8 @@ export function isoToFrench(value: string): string {
  */
 @Component({
   selector: 'app-date-field',
-  imports: [DsfrFormInputComponent, FormsModule],
+  imports: [FIELD, Button],
+  host: { class: 'block space-y-2' },
   templateUrl: './date-field.html',
   styleUrl: './date-field.css',
 })
@@ -78,6 +79,12 @@ export class DateField implements FormValueControl<string> {
 
   protected readonly message = computed(() =>
     this.touched() ? this.errors()[0]?.message : undefined,
+  );
+
+  protected readonly describedBy = computed(() =>
+    [`${this.inputId()}-hint`, this.message() && `${this.inputId()}-message`]
+      .filter(Boolean)
+      .join(' '),
   );
 
   /** Ouvre le calendrier du navigateur sur le champ date masqué. */

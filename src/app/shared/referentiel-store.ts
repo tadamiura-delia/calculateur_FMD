@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { computed, effect, inject, Service } from '@angular/core';
-import type { DsfrSelectOption } from '@edugouvfr/ngx-dsfr';
+import type { SelectOption } from '../ui/field';
 import { ToasterService } from '../toaster/toaster-service';
 import { extractErrorDetail } from './api-error';
 
@@ -25,7 +25,7 @@ export interface MoyenTransportDto {
  * Sa valeur vide est envoyée à l'API comme `null`, et le trajet ne donne
  * droit à aucune indemnité kilométrique.
  */
-export const TRANSPORT_AUTRE: DsfrSelectOption = { label: 'Autre', value: '' };
+export const TRANSPORT_AUTRE: SelectOption = { label: 'Autre', value: '' };
 
 /**
  * Référentiels de l'application (lieux de travail, moyens de transport),
@@ -57,7 +57,7 @@ export class ReferentielStore {
   );
 
   /** Lieux de travail, au format des listes déroulantes. */
-  readonly lieuOptions = computed<DsfrSelectOption[]>(() =>
+  readonly lieuOptions = computed<SelectOption[]>(() =>
     this.lieux().map((lieu) => ({
       label: lieu.libelle,
       value: lieu.code,
@@ -69,7 +69,7 @@ export class ReferentielStore {
    * « Autre » vient en premier : `dsfr-form-select` prend une première option de
    * valeur vide comme option par défaut, à la place de son « Sélectionner une option ».
    */
-  readonly transportOptions = computed<DsfrSelectOption[]>(() => [
+  readonly transportOptions = computed<SelectOption[]>(() => [
     TRANSPORT_AUTRE,
     ...this.transports().map((transport) => ({
       label: transport.libelle,

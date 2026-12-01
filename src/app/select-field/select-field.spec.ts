@@ -65,4 +65,27 @@ describe('SelectField', () => {
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Lieu obligatoire.');
   });
+
+  it('should start on a disabled "Sélectionnez une option" when no option is empty', () => {
+    const premiere = select().options[0];
+    expect(premiere.textContent!.trim()).toBe('Sélectionnez une option');
+    expect(premiere.disabled).toBe(true);
+    expect(select().value).toBe('');
+  });
+
+  it('should let an option with an empty value stand for "no choice"', async () => {
+    fixture.componentRef.setInput('options', [
+      { label: 'Vélo', value: 'velo' },
+      { label: 'Autre', value: '' },
+    ]);
+    await fixture.whenStable();
+    expect(Array.from(select().options).map((o) => o.textContent!.trim())).toEqual(['Vélo', 'Autre']);
+    expect(select().selectedOptions[0].textContent!.trim()).toBe('Autre');
+  });
+
+  it('should write the chosen option into the model', () => {
+    select().value = 'velo';
+    select().dispatchEvent(new Event('change'));
+    expect(fixture.componentInstance.value()).toBe('velo');
+  });
 });
