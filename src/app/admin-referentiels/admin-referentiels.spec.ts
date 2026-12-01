@@ -14,7 +14,7 @@ describe('AdminReferentiels', () => {
 
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toContain('Administration des référentiels');
-    expect(Array.from(element.querySelectorAll('h2.fr-h4')).map((h) => h.textContent?.trim())).toEqual([
+    expect(Array.from(element.querySelectorAll('h2')).map((h) => h.textContent?.trim())).toEqual([
       'Lieux de travail',
       'Moyens de transport',
     ]);

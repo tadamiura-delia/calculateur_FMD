@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Dialog, type DialogRef } from '@angular/cdk/dialog';
+import { Component, computed, inject, input, signal, TemplateRef, viewChild } from '@angular/core';
 import {
   disabled,
   form,
@@ -8,18 +9,14 @@ import {
   pattern,
   required,
 } from '@angular/forms/signals';
-import {
-  DsfrBadgeComponent,
-  DsfrButtonComponent,
-  DsfrModalComponent,
-  DsfrTableComponent,
-  type DsfrColumn,
-  type DsfrModalAction,
-} from '@edugouvfr/ngx-dsfr';
 import { extractErrorDetail } from '../shared/api-error';
 import { ReferentielAdmin, type TypeReferentiel } from '../shared/referentiel-admin';
 import { ReferentielStore } from '../shared/referentiel-store';
 import { TextField } from '../text-field/text-field';
+import { Button } from '../ui/button';
+import { FieldHint } from '../ui/field';
+import { Badge } from '../ui/surface';
+import { TABLE } from '../ui/table';
 import { ToasterService } from '../toaster/toaster-service';
 
 /** Un élément de référentiel, lieu de travail ou moyen de transport. */
@@ -53,10 +50,10 @@ const SAISIE_VIDE = { code: '', libelle: '', ordre: '' };
     TextField,
     FormField,
     FormRoot,
-    DsfrBadgeComponent,
-    DsfrButtonComponent,
-    DsfrModalComponent,
-    DsfrTableComponent,
+    Button,
+    Badge,
+    FieldHint,
+    TABLE,
   ],
   templateUrl: './referentiel-editor.html',
 })
@@ -75,17 +72,10 @@ export class ReferentielEditor {
       : this.referentiels.transports().map((transport) => ({ ...transport, systeme: false })),
   );
 
-  protected readonly colonnes: DsfrColumn[] = [
-    { field: 'code', label: 'Code' },
-    { field: 'libelle', label: 'Libellé' },
-    { field: 'ordre', label: 'Ordre' },
-    { field: 'actions', label: 'Actions' },
-  ];
-
   /** Code de l'élément en cours de modification, `undefined` en ajout. */
   protected readonly codeEnModification = signal<string | undefined>(undefined);
 
-  /** Chaînes : `dsfr-form-input` est un contrôle `string`, même pour l'ordre. */
+  /** Chaînes : `app-text-field` est un contrôle `string`, même pour l'ordre. */
   private readonly saisie = signal({ ...SAISIE_VIDE });
 
   protected readonly elementForm = form(this.saisie, (path) => {
@@ -107,12 +97,9 @@ export class ReferentielEditor {
   /** Élément dont la suppression attend confirmation. */
   protected readonly aSupprimer = signal<ElementReferentiel | undefined>(undefined);
 
-  private readonly modaleSuppression = viewChild.required(DsfrModalComponent);
-
-  protected readonly actionsSuppression: DsfrModalAction[] = [
-    { label: 'Supprimer', callback: () => void this.confirmDelete() },
-    { label: 'Annuler', variant: 'secondary', callback: () => this.aSupprimer.set(undefined) },
-  ];
+  private readonly dialog = inject(Dialog);
+  private readonly confirmationSuppression = viewChild.required<TemplateRef<unknown>>('confirmationSuppression');
+  private fenetreSuppression: DialogRef | undefined;
 
   protected edit(element: ElementReferentiel): void {
     this.codeEnModification.set(element.code);
@@ -154,12 +141,25 @@ export class ReferentielEditor {
 
   protected askDelete(element: ElementReferentiel): void {
     this.aSupprimer.set(element);
-    this.modaleSuppression().open();
+    // Fenêtre modale du CDK : focus piégé dedans, Échap et clic à l'extérieur
+    // la ferment, et le focus revient sur le bouton « Supprimer » d'origine.
+    // Le focus initial va sur « Annuler », premier bouton : pas de suppression
+    // par un simple Entrée.
+    this.fenetreSuppression = this.dialog.open(this.confirmationSuppression(), {
+      role: 'alertdialog',
+      ariaLabelledBy: `${this.type()}-suppression-titre`,
+      ariaDescribedBy: `${this.type()}-suppression-description`,
+    });
+  }
+
+  protected cancelDelete(): void {
+    this.fenetreSuppression?.close();
+    this.aSupprimer.set(undefined);
   }
 
   protected async confirmDelete(): Promise<void> {
     const element = this.aSupprimer();
-    this.aSupprimer.set(undefined);
+    this.cancelDelete();
     if (!element) {
       return;
     }

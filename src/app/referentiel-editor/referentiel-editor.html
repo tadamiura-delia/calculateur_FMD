@@ -1,105 +1,113 @@
-<h2 class="fr-h4 fr-mt-6w">{{ libelles().titre }}</h2>
+<section class="space-y-6" [attr.aria-labelledby]="type() + '-titre'">
+  <h2 [id]="type() + '-titre'" class="m-0 text-xl font-semibold">{{ libelles().titre }}</h2>
 
-<form [formRoot]="elementForm" (submit)="onSubmit()">
-  <fieldset class="fr-fieldset">
-    <legend class="fr-fieldset__legend">
-      @if (codeEnModification(); as code) {
-        Modifier « {{ code }} »
-      } @else {
-        Ajouter un {{ libelles().element.toLowerCase() }}
-      }
-    </legend>
+  <form [formRoot]="elementForm" (submit)="onSubmit()" class="max-w-md space-y-6">
+    <fieldset class="m-0 grid gap-6 border-0 p-0">
+      <legend class="mb-6 text-base font-semibold">
+        @if (codeEnModification(); as code) {
+          Modifier « {{ code }} »
+        } @else {
+          Ajouter un {{ libelles().element.toLowerCase() }}
+        }
+      </legend>
 
-    <div class="fr-fieldset__element">
       <app-text-field
         label="Code"
         [inputId]="type() + '-code'"
         hint="Minuscules, chiffres et tirets. Il ne pourra plus être modifié."
         [formField]="elementForm.code" />
-    </div>
-    <div class="fr-fieldset__element">
       <app-text-field
         label="Libellé"
         [inputId]="type() + '-libelle'"
         [formField]="elementForm.libelle" />
-    </div>
-    <div class="fr-fieldset__element">
       <app-text-field
         label="Ordre d'affichage"
         [inputId]="type() + '-ordre'"
         inputMode="numeric"
         hint="Les éléments sont listés par ordre croissant."
         [formField]="elementForm.ordre" />
-    </div>
-  </fieldset>
+    </fieldset>
 
-  <ul class="fr-btns-group fr-btns-group--inline-md">
-    <li>
-      <dsfr-button type="submit" [label]="codeEnModification() ? 'Enregistrer' : 'Ajouter'" />
-    </li>
-    @if (codeEnModification()) {
-      <li>
-        <button type="button" class="fr-btn fr-btn--secondary" (click)="cancelEdit()">
+    <div class="flex flex-wrap gap-3">
+      <button appButton type="submit">{{ codeEnModification() ? 'Enregistrer' : 'Ajouter' }}</button>
+      @if (codeEnModification()) {
+        <button appButton variant="outline" type="button" (click)="cancelEdit()">
           Annuler la modification
         </button>
-      </li>
-    }
-  </ul>
-</form>
+      }
+    </div>
+  </form>
 
-<dsfr-datatable
-  [tableId]="type() + '-table'"
-  dataKey="code"
-  [caption]="libelles().titre"
-  [columns]="colonnes"
-  [data]="elements()">
-  <ng-template #tableBodyTemplate let-element>
-    <tr>
-      <td>{{ element.code }}</td>
-      <td>
-        {{ element.libelle }}
-        @if (element.systeme) {
-          <dsfr-badge label="Système" severity="info" badgeSize="SM" [noIcon]="true" />
+  <div appTableContainer>
+    <table appTable [id]="type() + '-table'">
+      <caption>{{ libelles().titre }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Code</th>
+          <th scope="col">Libellé</th>
+          <th scope="col" class="text-right">Ordre</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (element of elements(); track element.code) {
+          <tr>
+            <td class="font-mono text-xs">{{ element.code }}</td>
+            <td>
+              <span class="inline-flex flex-wrap items-center gap-2">
+                {{ element.libelle }}
+                @if (element.systeme) {
+                  <span appBadge variant="secondary">Système</span>
+                }
+              </span>
+            </td>
+            <td class="text-right tabular-nums">{{ element.ordre }}</td>
+            <td>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  appButton
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  [attr.aria-label]="'Modifier ' + element.libelle"
+                  (click)="edit(element)">
+                  Modifier
+                </button>
+                @if (element.systeme) {
+                  <p appFieldHint class="m-0">Lieu système : suppression impossible.</p>
+                } @else {
+                  <button
+                    appButton
+                    variant="destructive"
+                    size="sm"
+                    type="button"
+                    [attr.aria-label]="'Supprimer ' + element.libelle"
+                    (click)="askDelete(element)">
+                    Supprimer
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
         }
-      </td>
-      <td>{{ element.ordre }}</td>
-      <td>
-        <ul class="fr-btns-group fr-btns-group--inline fr-btns-group--sm">
-          <li>
-            <button
-              type="button"
-              class="fr-btn fr-btn--secondary"
-              [attr.aria-label]="'Modifier ' + element.libelle"
-              (click)="edit(element)">
-              Modifier
-            </button>
-          </li>
-          <li>
-            @if (element.systeme) {
-              <p class="fr-hint-text fr-mb-0">Lieu système : suppression impossible.</p>
-            } @else {
-              <button
-                type="button"
-                class="fr-btn fr-btn--tertiary"
-                [attr.aria-label]="'Supprimer ' + element.libelle"
-                (click)="askDelete(element)">
-                Supprimer
-              </button>
-            }
-          </li>
-        </ul>
-      </td>
-    </tr>
-  </ng-template>
-</dsfr-datatable>
+      </tbody>
+    </table>
+  </div>
+</section>
 
-<dsfr-modal
-  [dialogId]="type() + '-suppression'"
-  [titleModal]="'Supprimer « ' + (aSupprimer()?.libelle ?? '') + ' » ?'"
-  [actions]="actionsSuppression"
-  modalSize="SM">
-  <p>
-    La suppression est définitive. Elle est refusée si cet élément est encore utilisé dans la
-    configuration d'un utilisateur.
-  </p>
-</dsfr-modal>
+<!-- Contenu de la fenêtre de confirmation, ouverte par le Dialog du CDK. -->
+<ng-template #confirmationSuppression>
+  <div class="w-[min(28rem,calc(100vw-2rem))] space-y-4 rounded-lg border border-border bg-background p-6 font-sans text-foreground shadow-lg">
+    <h2 [id]="type() + '-suppression-titre'" class="m-0 text-lg font-semibold">
+      Supprimer « {{ aSupprimer()?.libelle }} » ?
+    </h2>
+    <p [id]="type() + '-suppression-description'" class="m-0 text-sm text-muted-foreground">
+      La suppression est définitive. Elle est refusée si cet élément est encore utilisé dans la
+      configuration d'un utilisateur.
+    </p>
+    <div class="flex flex-wrap justify-end gap-3">
+      <button appButton variant="outline" type="button" (click)="cancelDelete()">Annuler</button>
+      <button appButton variant="destructive" type="button" (click)="confirmDelete()">Supprimer</button>
+    </div>
+  </div>
+</ng-template>
