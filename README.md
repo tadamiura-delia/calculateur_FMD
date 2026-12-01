@@ -90,6 +90,19 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## Déploiement en recette
+
+La recette se pilote depuis le dépôt de l'API (`prime-transport-api`, section « Déployer en
+recette » de son README). Ce dépôt fournit l'image du front :
+
+- [`Dockerfile`](Dockerfile) : build `ng build --configuration recette`, puis image
+  [Caddy](https://caddyserver.com/) qui sert les fichiers ;
+- [`Caddyfile`](Caddyfile) : HTTPS automatique, `/api` vers l'API, `/auth` vers Keycloak,
+  `index.html` pour les routes de l'application ;
+- configuration `recette` d'`angular.json` : remplace
+  [`src/environments/environment.ts`](src/environments/environment.ts) (Keycloak sur
+  `http://localhost:8180` en dev) par `environment.recette.ts` (Keycloak sur `/auth`, même origine).
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
