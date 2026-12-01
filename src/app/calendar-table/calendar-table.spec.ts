@@ -30,14 +30,14 @@ describe('CalendarTable', () => {
     Array.from(tr.querySelectorAll('td')).map((td) => td.textContent!.trim());
   const distanceDe = (i: number) => cellules(lignes()[i])[4];
   const selecteurs = (tr: Element) => Array.from(tr.querySelectorAll('select')) as HTMLSelectElement[];
-  const resume = () => host.querySelector('.fr-callout')!.textContent!.replace(/\s+/g, ' ').trim();
+  const resume = () => host.querySelector('[appCard]')!.textContent!.replace(/\s+/g, ' ').trim();
 
   it('should create', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
   it('should render nothing without a period', () => {
-    expect(host.querySelector('dsfr-datatable')).toBeNull();
+    expect(host.querySelector('table')).toBeNull();
   });
 
   it('should create one row per day, bounds included', async () => {
@@ -129,6 +129,21 @@ describe('CalendarTable', () => {
     expect(distanceDe(1)).toBe('0');
   });
 
+  it('should total decimal distances without floating-point drift', async () => {
+    store().save('agence-rennes', 11.2); // 22,4 km aller-retour
+    await periode('2026-09-28', '2026-11-22'); // 8 semaines : 40 jours ouvrés
+    lignes().forEach((_, i) => {
+      if (!journeesForm()[i].lieu().disabled()) {
+        journeesForm()[i].lieu().value.set('agence-rennes');
+        journeesForm()[i].transport().value.set('velo');
+      }
+    });
+    await fixture.whenStable();
+
+    expect(resume()).toContain('Total : 896 km');
+    expect(resume()).toContain('Prime correspondante : 179.20 €');
+  });
+
   it('should total the period and derive the premium at 0.2 €/km', async () => {
     store().save('agence-rennes', 12); // 24 km aller-retour
     await periode('2026-09-28', '2026-09-30');
@@ -150,8 +165,8 @@ describe('CalendarTable', () => {
     await fixture.whenStable();
     expect(resume()).toContain('Prime correspondante : 2.00 €');
 
-    const callout = host.querySelector('.fr-callout')!;
-    const table = host.querySelector('dsfr-datatable')!;
+    const callout = host.querySelector('[appCard]')!;
+    const table = host.querySelector('table')!;
     expect(callout.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

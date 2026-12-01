@@ -1,1 +1,135 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Identité visuelle v2, alignée sur give-me-five : Tailwind v4 et les tokens
+ * shadcn (style « new-york », base slate) de ce projet.
+ */
+@import 'tailwindcss';
+
+/* Le mode sombre (classe `.dark` sur <html>) est préparé mais pas encore activé. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: 'ITC Avant Garde';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ITCAvantGardeStdBk.otf') format('opentype');
+}
+@font-face {
+  font-family: 'ITC Avant Garde';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/ITCAvantGardeStdMd.otf') format('opentype');
+}
+@font-face {
+  font-family: 'ITC Avant Garde';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/ITCAvantGardeStdDemi.otf') format('opentype');
+}
+@font-face {
+  font-family: 'ITC Avant Garde';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/ITCAvantGardeStdBold.otf') format('opentype');
+}
+
+/*
+ * Valeurs reprises de give-me-five (src/app/assets/main.css), sauf deux
+ * ajustements d'accessibilité (WCAG AA) :
+ * - `--input` (bordure des champs) foncé pour un contraste ≥ 3:1 sur le fond ;
+ * - `--destructive` foncé pour un contraste ≥ 4.5:1 en texte et sous du blanc.
+ */
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(222.2 84% 4.9%);
+  --muted: hsl(210 40% 96.1%);
+  --muted-foreground: hsl(215.4 16.3% 46.9%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(222.2 84% 4.9%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(222.2 84% 4.9%);
+  --border: hsl(214.3 31.8% 91.4%);
+  --input: hsl(215.4 16.3% 46.9%);
+  --primary: hsl(266 100% 50%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(210 40% 96.1%);
+  --secondary-foreground: hsl(222.2 47.4% 11.2%);
+  --accent: hsl(210 40% 96.1%);
+  --accent-foreground: hsl(222.2 47.4% 11.2%);
+  --destructive: hsl(0 72.2% 50.6%);
+  --destructive-foreground: hsl(210 40% 98%);
+  --ring: hsl(222.2 84% 4.9%);
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: hsl(222.2 84% 4.9%);
+  --foreground: hsl(210 40% 98%);
+  --muted: hsl(217.2 32.6% 17.5%);
+  --muted-foreground: hsl(215 20.2% 65.1%);
+  --popover: hsl(222.2 84% 4.9%);
+  --popover-foreground: hsl(210 40% 98%);
+  --card: hsl(222.2 84% 4.9%);
+  --card-foreground: hsl(210 40% 98%);
+  --border: hsl(217.2 32.6% 17.5%);
+  --input: hsl(217.2 32.6% 17.5%);
+  --primary: hsl(266 100% 50%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(217.2 32.6% 17.5%);
+  --secondary-foreground: hsl(210 40% 98%);
+  --accent: hsl(217.2 32.6% 17.5%);
+  --accent-foreground: hsl(210 40% 98%);
+  --destructive: hsl(0 62.8% 30.6%);
+  --destructive-foreground: hsl(210 40% 98%);
+  --ring: hsl(212.7 26.8% 83.9%);
+}
+
+/* Expose les tokens comme utilitaires Tailwind : bg-primary, text-muted-foreground, border-border… */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: 'ITC Avant Garde', ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Styles de base, comme dans give-me-five : la couleur de bordure par défaut
+ * suit le token `--border` (Tailwind v4 utilise sinon `currentColor`), et la
+ * page prend le fond, le texte et la police du thème.
+ */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}

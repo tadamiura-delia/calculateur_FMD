@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DsfrModalComponent } from '@edugouvfr/ngx-dsfr';
 import { ReferentielAdmin, type TypeReferentiel } from '../shared/referentiel-admin';
 import { provideFakeReferentiels } from '../shared/testing/provide-fake-referentiels';
 import { ToasterService } from '../toaster/toaster-service';
@@ -21,9 +20,6 @@ describe('ReferentielEditor', () => {
       update: vi.fn().mockResolvedValue(undefined),
       delete: vi.fn().mockResolvedValue(undefined),
     };
-    // La modale DSFR s'appuie sur le script du DSFR, absent des tests.
-    vi.spyOn(DsfrModalComponent.prototype, 'open').mockImplementation(() => undefined);
-
     await TestBed.configureTestingModule({
       imports: [ReferentielEditor],
       providers: [provideFakeReferentiels(), { provide: ReferentielAdmin, useValue: admin }],
@@ -37,6 +33,10 @@ describe('ReferentielEditor', () => {
   const component = () => fixture.componentInstance as unknown as Record<string, any>;
   const form = () => component()['elementForm'];
   const toasts = () => TestBed.inject(ToasterService).toasts().map((t) => [t.type, t.message]);
+  /** La fenêtre du CDK est rendue dans un overlay, hors de l'hôte du composant. */
+  const fenetre = () => document.querySelector<HTMLElement>('[role="alertdialog"]');
+  const boutonDeLaFenetre = (texte: string) =>
+    Array.from(fenetre()!.querySelectorAll('button')).find((b) => b.textContent!.trim() === texte)!;
   const lignes = () =>
     Array.from(host.querySelectorAll('tbody tr')).map((tr) =>
       Array.from(tr.querySelectorAll('td')).map((td) => td.textContent!.trim()),
@@ -148,12 +148,53 @@ describe('ReferentielEditor', () => {
     supprimer.click();
     await fixture.whenStable();
 
-    expect(DsfrModalComponent.prototype.open).toHaveBeenCalled();
+    expect(fenetre()?.textContent).toContain('Supprimer « Mission 2 » ?');
+    expect(fenetre()?.getAttribute('aria-labelledby')).toBe('lieux-suppression-titre');
     expect(admin.delete).not.toHaveBeenCalled();
 
-    await component()['confirmDelete']();
+    boutonDeLaFenetre('Supprimer').click();
+    await fixture.whenStable();
     expect(admin.delete).toHaveBeenCalledWith('lieux', 'mission-2');
     expect(toasts()).toEqual([['success', 'Lieu de travail supprimé.']]);
+    expect(fenetre()).toBeNull();
+  });
+
+  it('should close the confirmation without deleting on cancel', async () => {
+    await createEditor('lieux');
+    host.querySelector<HTMLElement>('[aria-label="Supprimer Mission 2"]')!.click();
+    await fixture.whenStable();
+
+    boutonDeLaFenetre('Annuler').click();
+    await fixture.whenStable();
+    expect(fenetre()).toBeNull();
+    expect(admin.delete).not.toHaveBeenCalled();
+    expect(component()['aSupprimer']()).toBeUndefined();
+  });
+
+  it('should forget the pending deletion when the confirmation is closed with Escape', async () => {
+    await createEditor('lieux');
+    host.querySelector<HTMLElement>('[aria-label="Supprimer Mission 2"]')!.click();
+    await fixture.whenStable();
+    expect(component()['aSupprimer']()?.code).toBe('mission-2');
+
+    fenetre()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+    await fixture.whenStable();
+    expect(fenetre()).toBeNull();
+    expect(admin.delete).not.toHaveBeenCalled();
+    expect(component()['aSupprimer']()).toBeUndefined();
+  });
+
+  it('should keep the label in the title until the confirmation is gone', async () => {
+    await createEditor('lieux');
+    host.querySelector<HTMLElement>('[aria-label="Supprimer Mission 2"]')!.click();
+    await fixture.whenStable();
+    const titre = document.getElementById('lieux-suppression-titre')!;
+
+    boutonDeLaFenetre('Annuler').click();
+    fixture.detectChanges();
+    // Retiré du document, le titre n'a jamais été rendu vide.
+    expect(titre.isConnected).toBe(false);
+    expect(titre.textContent).toContain('Mission 2');
   });
 
   it('should show the API refusal when a deletion fails', async () => {

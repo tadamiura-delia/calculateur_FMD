@@ -16,36 +16,38 @@ describe('Toaster', () => {
   });
 
   const toastElements = () =>
-    Array.from(element.querySelectorAll<HTMLElement>('.toaster__toast'));
+    Array.from(element.querySelectorAll<HTMLElement>('[data-type]'));
 
   it('should always render an empty polite live region', () => {
-    const region = element.querySelector('.toaster');
+    const region = element.querySelector('[aria-live]');
     expect(region?.getAttribute('aria-live')).toBe('polite');
     expect(toastElements().length).toBe(0);
   });
 
-  it('should display an error message as a DSFR error alert', async () => {
+  it('should display an error message as an error alert', async () => {
     service.showError('Impossible de charger les référentiels');
     await fixture.whenStable();
 
     const [toast] = toastElements();
-    expect(toast.classList).toContain('fr-alert--error');
+    expect(toast.dataset['type']).toBe('error');
+    expect(toast.textContent).toContain('Erreur :');
     expect(toast.textContent).toContain('Impossible de charger les référentiels');
   });
 
-  it('should display a success message as a DSFR success alert', async () => {
+  it('should display a success message as a success alert', async () => {
     service.showSuccess('Distance enregistrée');
     await fixture.whenStable();
 
     const [toast] = toastElements();
-    expect(toast.classList).toContain('fr-alert--success');
+    expect(toast.dataset['type']).toBe('success');
+    expect(toast.textContent).toContain('Succès :');
   });
 
   it('should close a message with its close button', async () => {
     service.showError('Échec');
     await fixture.whenStable();
 
-    const button = element.querySelector<HTMLButtonElement>('.toaster__toast button');
+    const button = element.querySelector<HTMLButtonElement>('[data-type] button');
     expect(button?.textContent?.trim()).toBe('Masquer le message');
     button?.click();
     await fixture.whenStable();

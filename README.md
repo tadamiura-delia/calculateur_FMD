@@ -1,4 +1,4 @@
-# TutoAngularDsfr
+# Calculateur Forfait Mobilité Durable
 
 Calcul de la prime de transport d'un collaborateur sur un trimestre.
 Voir la [documentation fonctionnelle](docs/documentation-fonctionnelle.md) pour
@@ -11,9 +11,8 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 ### Prérequis
 
 - **Node.js 24** (LTS), dont la version exacte est fixée dans [`.nvmrc`](.nvmrc).
-  Angular 22 exige Node `^22.22.3 || ^24.15.0 || >=26`, mais `@edugouvfr/ngx-dsfr`
-  ne prend pas encore en charge Node 26 : Node 24 est la version compatible avec
-  les deux.
+  Angular 22 exige Node `^22.22.3 || ^24.15.0 || >=26` ; le projet reste sur la
+  LTS.
 - **npm 11**, fourni avec Node 24.
 - [nvm](https://github.com/nvm-sh/nvm), conseillé pour installer et changer de
   version de Node.
@@ -41,6 +40,21 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 La CLI Angular n'a pas besoin d'être installée globalement : `npx ng <commande>`
 utilise celle du projet. Les commandes `ng` ci-dessous peuvent s'écrire ainsi.
+
+## Style
+
+L'identité visuelle reprend celle de give-me-five :
+
+- [Tailwind CSS v4](https://tailwindcss.com/), avec les tokens shadcn (style
+  « new-york », base slate) déclarés dans [`src/styles.css`](src/styles.css),
+  et la police ITC Avant Garde ;
+- des briques d'interface maison dans [`src/app/ui/`](src/app/ui/) : bouton,
+  champs, badge, carte, message, tableau ;
+- les comportements accessibles des bibliothèques officielles Angular :
+  [`@angular/aria`](https://angular.dev/guide/aria/overview) pour le menu de
+  l'avatar, le `Dialog` de `@angular/cdk` pour la confirmation de suppression.
+
+Le mode sombre est préparé (classe `.dark` sur `<html>`), mais pas encore activé.
 
 ## Development server
 

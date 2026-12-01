@@ -65,4 +65,45 @@ describe('SelectField', () => {
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Lieu obligatoire.');
   });
+
+  it('should start on a disabled "Sélectionnez une option" when no option is empty', () => {
+    const premiere = select().options[0];
+    expect(premiere.textContent!.trim()).toBe('Sélectionnez une option');
+    expect(premiere.disabled).toBe(true);
+    expect(select().value).toBe('');
+  });
+
+  it('should let an option with an empty value stand for "no choice"', async () => {
+    fixture.componentRef.setInput('options', [
+      { label: 'Vélo', value: 'velo' },
+      { label: 'Autre', value: '' },
+    ]);
+    await fixture.whenStable();
+    expect(Array.from(select().options).map((o) => o.textContent!.trim())).toEqual(['Vélo', 'Autre']);
+    expect(select().selectedOptions[0].textContent!.trim()).toBe('Autre');
+  });
+
+  it('should show "Sélectionnez une option" when the value matches no option', async () => {
+    // Par exemple un lieu supprimé du référentiel mais encore présent dans la saisie.
+    fixture.componentRef.setInput('value', 'agence-nantes');
+    await fixture.whenStable();
+    expect(select().selectedOptions[0].textContent!.trim()).toBe('Sélectionnez une option');
+    expect(fixture.componentInstance.value()).toBe('agence-nantes');
+  });
+
+  it('should show "Sélectionnez une option" for an unknown value even when an option is empty', async () => {
+    fixture.componentRef.setInput('options', [
+      { label: 'Vélo', value: 'velo' },
+      { label: 'Autre', value: '' },
+    ]);
+    fixture.componentRef.setInput('value', 'trottinette');
+    await fixture.whenStable();
+    expect(select().selectedOptions[0].textContent!.trim()).toBe('Sélectionnez une option');
+  });
+
+  it('should write the chosen option into the model', () => {
+    select().value = 'velo';
+    select().dispatchEvent(new Event('change'));
+    expect(fixture.componentInstance.value()).toBe('velo');
+  });
 });

@@ -24,20 +24,16 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.css",
-              "./node_modules/@gouvfr/dsfr/dist/dsfr/dsfr.main.min.css",
-              "./node_modules/@gouvfr/dsfr/dist/utility/utility.main.min.css"
-            ],
-            "scripts": ["./node_modules/@gouvfr/dsfr/dist/dsfr/dsfr.module.js"]
+            "styles": ["src/styles.css"],
+            "scripts": []
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1.75MB",
-                  "maximumError": "2MB"
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
                 },
                 {
                   "type": "anyComponentStyle",

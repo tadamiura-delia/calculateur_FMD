@@ -42,7 +42,7 @@ describe('DateField', () => {
   });
 
   /** Le champ visible : celui que l'utilisateur voit et remplit. */
-  const visible = () => host.querySelector('input.fr-input') as HTMLInputElement;
+  const visible = () => host.querySelector('input#from') as HTMLInputElement;
   /** Le champ date masqué, qui n'héberge que le calendrier natif. */
   const masque = () => host.querySelector('.date-field__picker') as HTMLInputElement;
 
@@ -136,7 +136,16 @@ describe('DateField', () => {
 
     fixture.componentRef.setInput('touched', true);
     await fixture.whenStable();
-    expect(host.querySelector('.fr-message--error')).toBeTruthy();
+    expect(host.querySelector('[appFieldError]')?.textContent).toContain('Date obligatoire.');
+    expect(visible().getAttribute('aria-invalid')).toBe('true');
+    expect(visible().getAttribute('aria-describedby')).toBe('from-hint from-message');
+  });
+
+  it('should render no hint and no aria-describedby when the hint is empty', async () => {
+    fixture.componentRef.setInput('hint', '');
+    await fixture.whenStable();
+    expect(host.querySelector('[appFieldHint]')).toBeNull();
+    expect(visible().hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('should hide the calendar button when the browser cannot open one', async () => {
@@ -151,7 +160,7 @@ describe('DateField', () => {
 
       const h = sansCalendrier.nativeElement as HTMLElement;
       expect(h.querySelector('button')).toBeNull();
-      expect(h.querySelector('input.fr-input')).toBeTruthy();
+      expect(h.querySelector('input#from2')).toBeTruthy();
     } finally {
       HTMLInputElement.prototype.showPicker = vrai;
     }

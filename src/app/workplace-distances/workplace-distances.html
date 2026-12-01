@@ -1,39 +1,61 @@
-<h2 class="fr-h4">Lieux de travail</h2>
+<section class="space-y-6" aria-labelledby="titre-distances">
+  <h2 id="titre-distances" class="m-0 text-xl font-semibold">Lieux de travail</h2>
 
-<form [formRoot]="lieuForm" (submit)="onSubmit()">
-  <app-select-field
-    label="Lieu de travail"
-    inputId="lieuTravail"
-    hint="Sélectionnez une valeur dans la liste."
-    [options]="lieuTravailOptions()"
-    [formField]="lieuForm.lieuTravail" />
+  <form [formRoot]="lieuForm" (submit)="onSubmit()" class="grid max-w-md gap-6">
+    <app-select-field
+      label="Lieu de travail"
+      inputId="lieuTravail"
+      hint="Sélectionnez une valeur dans la liste."
+      [options]="lieuTravailOptions()"
+      [formField]="lieuForm.lieuTravail" />
 
-  @if (lieuForm.lieuTravail().value()) {
-    <app-text-field
-      label="Distance (km)"
-      inputId="distance"
-      inputMode="decimal"
-      hint="Au plus une décimale, par exemple 12,5."
-      [formField]="lieuForm.distance" />
-  }
+    @if (lieuForm.lieuTravail().value()) {
+      <app-text-field
+        label="Distance (km)"
+        inputId="distance"
+        inputMode="decimal"
+        hint="Au plus une décimale, par exemple 12,5."
+        [formField]="lieuForm.distance" />
+    }
 
-  @if (allerRetourKm(); as allerRetour) {
-    <dsfr-form-input
-      label="Aller-retour (km)"
-      name="allerRetour"
-      hint="Calculé automatiquement : distance × 2."
-      [readonly]="true"
-      [value]="allerRetour"
-    />
-  }
+    @if (allerRetourKm(); as allerRetour) {
+      <div class="space-y-2">
+        <label appLabel for="allerRetour">Aller-retour (km)</label>
+        <input
+          appInput
+          id="allerRetour"
+          name="allerRetour"
+          readonly
+          aria-describedby="allerRetour-hint"
+          [value]="allerRetour" />
+        <p appFieldHint id="allerRetour-hint" class="m-0">Calculé automatiquement : distance × 2.</p>
+      </div>
+    }
 
-  <ul class="fr-btns-group fr-mt-2w">
-    <li><dsfr-button type="submit" label="Valider" /></li>
-  </ul>
-</form>
+    <div>
+      <button appButton type="submit">Valider</button>
+    </div>
+  </form>
 
-<dsfr-datatable
-  tableId="distances"
-  caption="Distance enregistrée pour chaque lieu de travail"
-  [columns]="colonnes"
-  [data]="lieux()" />
+  <div appTableContainer tabindex="0">
+    <table appTable id="distances">
+      <caption>Distance enregistrée pour chaque lieu de travail</caption>
+      <thead>
+        <tr>
+          <th scope="col">Lieu de travail</th>
+          <th scope="col" class="text-right">Distance (km)</th>
+          <th scope="col" class="text-right">Aller-retour (km)</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (lieu of lieux(); track lieu.value) {
+          <tr>
+            <td>{{ lieu.label }}</td>
+            <td class="text-right tabular-nums">{{ lieu.distance }}</td>
+            <td class="text-right tabular-nums">{{ lieu.allerRetour }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

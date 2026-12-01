@@ -128,7 +128,7 @@ describe('WeekTemplate', () => {
     const autre = Array.from(transport.options).find((o) => o.textContent!.trim() === 'Autre');
     expect(autre).toBeDefined();
     expect(transport.selectedOptions[0]).toBe(autre);
-    // « Autre » remplace le placeholder du DSFR : pas d'option en plus.
+    // « Autre » tient lieu de « Sélectionnez une option » : pas d'option en plus.
     expect(transport.options.length).toBe(3);
     expect(semaineForm()[0].transport().value()).toBe('');
   });
@@ -139,7 +139,7 @@ describe('WeekTemplate', () => {
     await fixture.whenStable();
 
     expect(store().semaineType()).toBeUndefined();
-    const erreurs = Array.from(host.querySelectorAll('.fr-message')).filter((m) =>
+    const erreurs = Array.from(host.querySelectorAll('[appFieldError]')).filter((m) =>
       m.textContent!.includes('Sélectionnez un lieu de travail.'),
     );
     expect(erreurs.length).toBe(4); // mardi à vendredi

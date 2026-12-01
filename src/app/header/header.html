@@ -1,12 +1,44 @@
-<dsfr-header [serviceTitle]="title" [logo]="logo">
-  <ng-template #toolsLinksTemplate>
-    <dsfr-usermenu
-      labelMenu="Mon espace"
-      ariaLabelMenu="Ouvrir le menu"
-      [userName]="utilisateur.nom"
-      [userDetails]="utilisateur.profil"
-      [links]="userMenuLinks"
-      [showLogout]="true"
-      (logoutSelect)="logout()" />
-  </ng-template>
-</dsfr-header>
+<header class="border-b border-border bg-background font-sans text-foreground">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
+    <a
+      routerLink="/"
+      class="flex min-w-0 items-center gap-3 rounded-md text-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      <img ngSrc="images/delia-logo.png" alt="Delia Technologies" width="113" height="40" priority />
+      <span class="border-l border-border pl-3 text-sm font-semibold leading-tight sm:text-base">
+        {{ title }}
+      </span>
+    </a>
+
+    <div class="relative shrink-0">
+      <button
+        type="button"
+        ngMenuTrigger
+        [menu]="menuUtilisateur"
+        class="flex cursor-pointer items-center gap-3 rounded-full bg-transparent p-1 text-left text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:rounded-md sm:pr-3">
+        <span
+          aria-hidden="true"
+          class="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+          {{ initiales }}
+        </span>
+        <span class="sr-only sm:not-sr-only">
+          <span class="block text-sm font-medium leading-tight">{{ utilisateur.nom }}</span>
+          <span class="block text-xs leading-tight text-muted-foreground">{{ utilisateur.profil }}</span>
+        </span>
+      </button>
+
+      <div
+        ngMenu
+        #menuUtilisateur="ngMenu"
+        aria-label="Mon espace"
+        (itemSelected)="onAction($event)"
+        class="absolute right-0 top-full z-50 mt-2 min-w-48 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md data-[visible=false]:hidden">
+        <a ngMenuItem value="configuration" routerLink="/configuration" routerLinkActive="font-semibold" ariaCurrentWhenActive="page" (click)="markClicLien()" class="flex cursor-pointer text-popover-foreground no-underline select-none items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent data-[active=true]:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">Configuration</a>
+        @if (utilisateur.isAdmin) {
+          <a ngMenuItem value="administration" routerLink="/admin/referentiels" routerLinkActive="font-semibold" ariaCurrentWhenActive="page" (click)="markClicLien()" class="flex cursor-pointer text-popover-foreground no-underline select-none items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent data-[active=true]:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">Administration</a>
+        }
+        <hr class="-mx-1 my-1 h-px border-0 bg-border" />
+        <div ngMenuItem value="deconnexion" class="flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent data-[active=true]:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">Se déconnecter</div>
+      </div>
+    </div>
+  </div>
+</header>

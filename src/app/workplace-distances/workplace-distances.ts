@@ -1,13 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { form, pattern, required, validate, FormField, FormRoot } from '@angular/forms/signals';
-import {
-  DsfrButtonComponent,
-  DsfrFormInputComponent,
-  DsfrTableComponent,
-  type DsfrColumn,
-} from '@edugouvfr/ngx-dsfr';
 import { SelectField } from '../select-field/select-field';
 import { TextField } from '../text-field/text-field';
+import { Button } from '../ui/button';
+import { FIELD } from '../ui/field';
+import { TABLE } from '../ui/table';
 import { ConfigurationStore } from '../shared/configuration-store';
 import { ReferentielStore } from '../shared/referentiel-store';
 import { extractErrorDetail } from '../shared/api-error';
@@ -28,15 +25,7 @@ function parseDistance(saisie: string): number | undefined {
 /** Distance de trajet de chaque lieu de travail : la saisie et le récapitulatif. */
 @Component({
   selector: 'app-workplace-distances',
-  imports: [
-    SelectField,
-    TextField,
-    DsfrFormInputComponent,
-    DsfrButtonComponent,
-    DsfrTableComponent,
-    FormField,
-    FormRoot,
-  ],
+  imports: [SelectField, TextField, Button, FIELD, TABLE, FormField, FormRoot],
   templateUrl: './workplace-distances.html',
 })
 export class WorkplaceDistances {
@@ -49,16 +38,10 @@ export class WorkplaceDistances {
   /** Toutes les distances enregistrées, 0 pour les lieux jamais configurés. */
   protected readonly lieux = this.store.lieux;
 
-  protected readonly colonnes: DsfrColumn[] = [
-    { field: 'label', label: 'Lieu de travail' },
-    { field: 'distance', label: 'Distance (km)' },
-    { field: 'allerRetour', label: 'Aller-retour (km)' },
-  ];
-
   /**
-   * `distance` est une chaîne : `dsfr-form-input` est un contrôle `string`.
-   * Le champ est en `type="text"` car `dsfr-form-input` n'expose pas `step` :
-   * en `type="number"`, le pas par défaut de 1 rendrait « 12.5 » invalide.
+   * `distance` est une chaîne, comme toute valeur de `TextField`. Le champ est
+   * en `type="text"` (avec `inputmode="decimal"`) pour accepter la virgule
+   * française, qu'un `type="number"` refuserait selon le navigateur.
    */
   private readonly model = signal({ lieuTravail: '', distance: '' });
 

@@ -8,7 +8,8 @@ import {
   required,
   validate,
 } from '@angular/forms/signals';
-import { DsfrButtonComponent, type DsfrSelectOption } from '@edugouvfr/ngx-dsfr';
+import { Button } from '../ui/button';
+import type { SelectOption } from '../ui/field';
 import { DateField } from '../date-field/date-field';
 import { SelectField } from '../select-field/select-field';
 import { TextField } from '../text-field/text-field';
@@ -22,14 +23,14 @@ import {
   type Periode,
 } from '../shared/dates';
 
-/** Format produit par un champ de date DSFR : « AAAA-MM-JJ ». */
+/** Format ISO d'une date : « AAAA-MM-JJ ». */
 const ISO_DATE = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
 
 /** Une année sur quatre chiffres. */
 const ANNEE = /^\d{4}$/;
 
 /** « T1 » … « T4 », proposés dans la liste déroulante. */
-const TRIMESTRE_OPTIONS: DsfrSelectOption[] = TRIMESTRES.map((numero) => ({
+const TRIMESTRE_OPTIONS: SelectOption[] = TRIMESTRES.map((numero) => ({
   label: `T${numero}`,
   value: String(numero),
 }));
@@ -37,7 +38,7 @@ const TRIMESTRE_OPTIONS: DsfrSelectOption[] = TRIMESTRES.map((numero) => ({
 /** Choix d'une période : deux dates et leur validation croisée. */
 @Component({
   selector: 'app-period-form',
-  imports: [DateField, SelectField, TextField, DsfrButtonComponent, FormRoot, FormField],
+  imports: [DateField, SelectField, TextField, Button, FormRoot, FormField],
   templateUrl: './period-form.html',
 })
 export class PeriodForm {

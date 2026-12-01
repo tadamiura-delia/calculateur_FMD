@@ -1,39 +1,48 @@
-<h2 class="fr-h4 fr-mt-6w">Semaine type</h2>
-<p class="fr-hint-text">
-  Ces habitudes seront appliquées à chaque jour de la période choisie sur le tableau de bord.
-</p>
+<section class="space-y-6" aria-labelledby="titre-semaine-type">
+  <div class="space-y-2">
+    <h2 id="titre-semaine-type" class="m-0 text-xl font-semibold">Semaine type</h2>
+    <p class="m-0 text-sm text-muted-foreground">
+      Ces habitudes seront appliquées à chaque jour de la période choisie sur le tableau de bord.
+    </p>
+  </div>
 
-<dsfr-datatable
-  tableId="semaine-type"
-  dataKey="nom"
-  caption="Lieu et moyen de transport habituels de chaque jour"
-  [columns]="colonnes"
-  [data]="semaineForm().value()">
-  <ng-template #tableBodyTemplate let-jour let-i="index">
-    <tr>
-      <td>{{ jour.nom }}</td>
-      <td>
-        <app-select-field
-          [label]="'Lieu du ' + jour.nom"
-          [labelSrOnly]="true"
-          [options]="lieuTravailOptions()"
-          [inputId]="'semaine-lieu-' + jour.index"
-          [formField]="semaineForm[i].lieu" />
-      </td>
-      <td>
-        <app-select-field
-          [label]="'Moyen de transport du ' + jour.nom"
-          [labelSrOnly]="true"
-          [options]="transportOptions()"
-          [inputId]="'semaine-transport-' + jour.index"
-          [formField]="semaineForm[i].transport" />
-      </td>
-    </tr>
-  </ng-template>
-</dsfr-datatable>
+  <div appTableContainer>
+    <table appTable id="semaine-type">
+      <caption>Lieu et moyen de transport habituels de chaque jour</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jour</th>
+          <th scope="col">Lieu de travail</th>
+          <th scope="col">Moyen de transport</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (jour of semaineForm().value(); track jour.index; let i = $index) {
+          <tr>
+            <td>{{ jour.nom }}</td>
+            <td class="min-w-48">
+              <app-select-field
+                [label]="'Lieu du ' + jour.nom"
+                [labelSrOnly]="true"
+                [options]="lieuTravailOptions()"
+                [inputId]="'semaine-lieu-' + jour.index"
+                [formField]="semaineForm[i].lieu" />
+            </td>
+            <td class="min-w-48">
+              <app-select-field
+                [label]="'Moyen de transport du ' + jour.nom"
+                [labelSrOnly]="true"
+                [options]="transportOptions()"
+                [inputId]="'semaine-transport-' + jour.index"
+                [formField]="semaineForm[i].transport" />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 
-<ul class="fr-btns-group fr-mt-2w">
-  <li>
-    <button type="button" class="fr-btn" (click)="apply()">Appliquer la semaine type</button>
-  </li>
-</ul>
+  <div>
+    <button appButton type="button" (click)="apply()">Appliquer la semaine type</button>
+  </div>
+</section>

@@ -19,9 +19,11 @@ L'application est entièrement réservée aux utilisateurs connectés. En
 l'ouvrant, on arrive directement sur la page de connexion ; une fois connecté,
 on revient dans l'application.
 
-L'en-tête affiche l'identifiant de l'utilisateur et son profil
-(« Utilisateur » ou « Administrateur »). Le menu « Mon espace » propose le
-bouton **« Se déconnecter »**, qui ramène à la page de connexion.
+L'en-tête affiche, à droite, l'avatar de l'utilisateur (ses initiales), son
+identifiant et son profil (« Utilisateur » ou « Administrateur »). Un clic sur
+l'avatar ouvre le menu « Mon espace », qui se termine par **« Se déconnecter »**
+pour revenir à la page de connexion. Le logo Delia Technologies et le nom de
+l'application, à gauche, ramènent au tableau de bord.
 
 | Rôle | Ce qu'il permet |
 | --- | --- |
@@ -46,8 +48,8 @@ La session reste ouverte tant que l'on utilise l'application.
 
 ## Les écrans
 
-L'application compte trois écrans, accessibles depuis le menu « Mon espace » de
-l'en-tête.
+L'application compte trois écrans, accessibles depuis le menu « Mon espace »
+(clic sur l'avatar dans l'en-tête).
 
 | Écran | Adresse | Rôle | Accès |
 | --- | --- | --- | --- |
